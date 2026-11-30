@@ -3,7 +3,7 @@
 <head>
 <script>
 /* ===== OFFGRID version config (edit these two for each release) ===== */
-window.OFFGRID = { release: 'BETA', version: 'V1.7' };
+window.OFFGRID = { release: 'BETA', version: 'V1.8' };
 (function () {
   var o = window.OFFGRID;
   try { console.log('%cOFFGRID%c ' + o.release + ' ' + o.version, 'background:#c8ff5f;color:#11170d;font-weight:800;padding:2px 6px;border-radius:4px', 'color:#7ef0c0'); } catch (e) {}
@@ -2039,6 +2039,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
         t.ctl = null;
         return inlineScripts(decodePage(buf, ct), t, my).then(function (out) {
           if (my !== t.ftok || !t.frame) return;
+          t.docAt = Date.now();
           t.frame.srcdoc = withHelper(withState(out, t.siteKey));
         });
       });
@@ -2116,7 +2117,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
     if (!t) return;
     if (d.offgrid === 'nav') { if (t === T && t.frameActive && typeof d.url === 'string' && /^https?:\/\//i.test(d.url)) go(d.url); return; }
     if (d.offgrid === 'store') {
-      if (settings.cookies !== false && t.siteKey && d.s === t.siteKey && d.c && typeof d.c === 'object' && d.l && typeof d.l === 'object') siteSet(t.siteKey, d.c, d.l);
+      if (settings.cookies !== false && t.siteKey && d.s === t.siteKey && d.c && typeof d.c === 'object' && d.l && typeof d.l === 'object') siteSet(t.siteKey, d.c, d.l, t.docAt);
       return;
     }
         if (d.offgrid === 'post') { if (t === T && t.frameActive && typeof d.url === 'string') goPost(d); return; }
@@ -3463,12 +3464,23 @@ html.stlocked,html.stlocked body{background:#fff!important}
     return pump();
   }
 
+  /* Standing instructions sent with every request. Keeps written text clean and ready to use. */
+  var AI_SYSTEM = [
+    'You are a helpful writing and research assistant. Reply in the same language the user writes in.',
+    'When you write an essay, story, article, letter, email, speech, poem or any other text, write the real, finished text from start to end.',
+    'Never use placeholder or filler text such as "Lorem ipsum", "[insert name here]", "[your text here]", "TBD", "...", or "and so on" in place of real content. Fill in every part with actual, relevant writing.',
+    'Do not use decorative or special characters in the text: no asterisks for emphasis (*like this* or **like this**), no guillemets or angle quotes (\u00ab \u00bb), no underscores for emphasis, no hash symbols for headings, no emoji, no dingbats, no stray symbols, and no horizontal divider lines. Use plain, normal punctuation and normal quotation marks only.',
+    'Write in plain paragraphs. Do not add bullet lists, tables, bold text or headings unless the text type really needs them (for example a recipe or a structured report) or the user asks for them.',
+    'Do not add extra commentary, notes about your own formatting, or closing offers unless the user asks. Give only the requested text.',
+    'The only exception: if the user explicitly asks for placeholder text, Lorem ipsum, special characters, symbols, emoji or a particular format such as Markdown, follow their request exactly.'
+  ].join(' ');
+
   /* One request to the worker. append=true keeps what the bot already wrote and adds to it (used to continue a cut-off answer). */
   function aiOnce(m, history, bot, withReasoning, append) {
     if (!append) { bot.content = ''; bot.reasoning = ''; }
     bot.finish = '';
     var sink = aiSink(bot);
-    var body = { model: m.id, messages: history, stream: true, temperature: 0.6, max_tokens: withReasoning ? 8192 : 4096 };
+    var body = { model: m.id, messages: [{ role: 'system', content: AI_SYSTEM }].concat(history), stream: true, temperature: 0.6, max_tokens: withReasoning ? 8192 : 4096 };
     if (withReasoning) body.reasoning_effort = 'medium';
     ai.ctrl = new AbortController();
     return aiFetch('chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ai.ctrl.signal }).then(function (r) {
@@ -4394,12 +4406,12 @@ html.stlocked,html.stlocked body{background:#fff!important}
       for (var i = 0; i < list.length && i < 100; i++) {
         var c = list[i];
         if (!c || typeof c.n !== 'string' || !c.n) continue;
-        if (+c.e === -1) delete r.c[c.n]; else r.c[c.n] = { v: String(c.v == null ? '' : c.v), e: +c.e || 0 };
+        if (+c.e === -1) delete r.c[c.n]; else r.c[c.n] = { v: String(c.v == null ? '' : c.v), e: +c.e || 0, s: 1, a: Date.now() };
       }
       r.t = Date.now(); sitesSave();
     } catch (e) {}
   }
-  function siteSet(site, c, l) { // the page's own cookies / localStorage after a change
+  function siteSet(site, c, l, docAt) { // the page's own cookies / localStorage after a change
     var cj = {}, lj = {}, n, cnt = 0, size = 0;
     for (n in c) {
       if (!c[n] || typeof c[n].v !== 'string' || ++cnt > 150) continue;
@@ -4411,7 +4423,15 @@ html.stlocked,html.stlocked body{background:#fff!important}
       if (size > 400000) break;
       lj[n] = l[n];
     }
-    var r = siteGet(site, true);
+    var r = siteGet(site, true), old = r.c, o, p;
+    /* Cookies the server set (Set-Cookie, often HttpOnly) are invisible to page scripts, so the page's list can miss them
+       or still hold an older value. Keep them, and let a newer server value beat the page's older copy. */
+    for (n in old) {
+      o = old[n]; if (!o || !o.s) continue;
+      p = cj[n];
+      if (!p || (p.v !== o.v && (o.a || 0) > (docAt || 0))) cj[n] = { v: o.v, e: o.e, s: 1, a: o.a };
+      else if (p.v === o.v) { p.s = 1; p.a = o.a; }
+    }
     r.c = cj; r.l = lj; r.t = Date.now();
     sitesSave();
   }
