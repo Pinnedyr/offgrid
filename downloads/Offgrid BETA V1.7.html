@@ -3,7 +3,7 @@
 <head>
 <script>
 /* ===== OFFGRID version config (edit these two for each release) ===== */
-window.OFFGRID = { release: 'BETA', version: 'V1.6' };
+window.OFFGRID = { release: 'BETA', version: 'V1.7' };
 (function () {
   var o = window.OFFGRID;
   try { console.log('%cOFFGRID%c ' + o.release + ' ' + o.version, 'background:#c8ff5f;color:#11170d;font-weight:800;padding:2px 6px;border-radius:4px', 'color:#7ef0c0'); } catch (e) {}
@@ -268,6 +268,23 @@ form.address{flex:1;display:flex;gap:8px;min-width:0}
 .aithink{border:1px dashed var(--line);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--muted)}
 .aithink summary{cursor:pointer;font:10px 'DM Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mint)}
 .aithinkbody{margin-top:6px;white-space:pre-wrap;line-height:1.55;max-height:220px;overflow-y:auto}
+.aiqueue{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:rgba(var(--sf-rgb),.6)}
+.aiqueue b{display:block;font-size:12.5px;color:var(--text)}
+.aiqueue small{display:block;margin-top:2px;font:10.5px 'DM Mono',monospace;letter-spacing:.03em;color:var(--muted)}
+.aiq-spin{flex:0 0 auto;width:15px;height:15px;border-radius:50%;border:2px solid rgba(var(--acc-rgb),.25);border-top-color:var(--lime);animation:aiqspin .9s linear infinite}
+@keyframes aiqspin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.aiq-spin{animation-duration:2.6s}}
+.aislow{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);width:min(400px,calc(100% - 28px));opacity:0;pointer-events:none;z-index:95;background:rgba(var(--sf2-rgb),.98);border:1px solid rgba(var(--acc-rgb),.45);border-radius:14px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);transition:opacity .25s,transform .25s}
+.aislow.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.aislow b{display:block;font-size:13.5px;color:var(--text)}
+.aislow p{margin:6px 0 12px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.aislowbtns{display:flex;gap:8px;justify-content:flex-end}
+.aiq-help{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;padding:0;margin-left:7px;border:1px solid var(--muted);border-radius:50%;background:transparent;color:var(--muted);font:700 9.5px Manrope,system-ui,sans-serif;line-height:1;cursor:help;vertical-align:middle;transition:color .15s,border-color .15s,background .15s}
+.aiq-help:hover,.aiq-help:focus-visible{color:var(--lime);border-color:var(--lime);background:rgba(var(--acc-rgb),.1);outline:none}
+.aiqtip{position:fixed;z-index:96;display:none;width:min(290px,calc(100% - 24px));padding:11px 13px;border:1px solid rgba(var(--acc-rgb),.4);border-radius:12px;background:rgba(var(--sf2-rgb),.98);box-shadow:0 18px 50px rgba(0,0,0,.55);pointer-events:none}
+.aiqtip.on{display:block}
+.aiqtip b{display:block;margin-bottom:5px;font-size:12.5px;color:var(--text)}
+.aiqtip p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
 .aifoot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);align-items:flex-end}
 .aifoot textarea{flex:1;min-height:40px;max-height:140px;resize:none;border:1px solid var(--line);background:var(--sf);color:var(--text);border-radius:9px;padding:10px 12px;font:13px Manrope,system-ui,sans-serif;outline:none}
 .aifoot textarea:focus{border-color:var(--lime)}
@@ -466,6 +483,39 @@ body.browsing .status{display:flex}
   .aimodel{order:9;flex:1 1 100%}
   .aimsgs{padding:18px 14px 8px}
 }
+
+/* AI model picker: ranked list of the models that have workers online */
+.aibt.aimpick{max-width:270px}
+.aibt.aimpick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.aibt.aimpick .ic.chev{width:14px;height:14px;opacity:.7}
+@media(max-width:460px){.aibt.aimpick{width:auto;padding:0 10px;max-width:46vw}.aibt.aimpick span{display:inline;max-width:34vw}}
+.aimcard{width:min(580px,100%);display:flex;flex-direction:column;gap:12px;padding:20px}
+.aimcard .sethead{margin:0}
+.aimlead{margin:0;font-size:13px;line-height:1.65;color:var(--muted)}
+.aimauto,.aimrow{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--ov-rgb),.03);color:var(--text);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.aimauto:hover,.aimrow:hover{border-color:rgba(var(--acc-rgb),.5)}
+.aimauto.sel,.aimrow.sel{border-color:var(--lime);background:rgba(var(--acc-rgb),.08)}
+.aimauto:focus-visible,.aimrow:focus-visible,.aimsearch:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.aimrk{flex:0 0 28px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font:600 11px 'DM Mono',monospace;color:var(--muted);border:1px solid var(--line)}
+.aimrk .ic{width:15px;height:15px;color:var(--lime)}
+.aimrow.top .aimrk{background:var(--lime);border-color:var(--lime);color:var(--on-acc)}
+.aimbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.aimbody b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aimbody small{font-size:11.5px;line-height:1.5;color:var(--muted)}
+.aimchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.aimchips i{font:600 10.5px Manrope,system-ui,sans-serif;font-style:normal;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.aimchips i.hl{color:var(--lime);border-color:rgba(var(--acc-rgb),.35)}
+.aimmeter{display:flex;gap:3px;flex:0 0 auto}
+.aimmeter u{width:5px;height:14px;border-radius:2px;background:rgba(var(--ov-rgb),.16);text-decoration:none}
+.aimmeter u.on{background:var(--lime)}
+.aimchk{flex:0 0 20px;width:20px;height:20px;color:var(--lime);opacity:0}
+.aimchk .ic{width:20px;height:20px}
+.sel>.aimchk{opacity:1}
+.aimsearch{width:100%;box-sizing:border-box;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(var(--ov-rgb),.03);color:var(--text);font:13px Manrope,system-ui,sans-serif}
+.aimlist{display:flex;flex-direction:column;gap:8px;max-height:min(42vh,340px);overflow-y:auto;padding:2px;margin:0 -2px}
+.aimmsg{padding:18px 8px;text-align:center;font-size:13px;line-height:1.65;color:var(--muted)}
+.aimfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.aimfoot small{font-size:11.5px;color:var(--t2)}
 
 /* star button + library page + restore popup */
 #starbtn{width:40px;height:40px;border-radius:11px;flex:0 0 auto}
@@ -972,6 +1022,19 @@ html[data-theme="paper"]{--bg:#f8f3ec;--bg-rgb:248,243,236;--panel:#fffdf9;--tex
 .stlrow small{display:block;margin-top:2px;color:var(--muted);font-size:11.5px;line-height:1.5}
 .stlrow .btn{height:36px;font-size:12.5px;flex:0 0 auto}
 .stlrow .btn[disabled]{opacity:.4;cursor:default;pointer-events:none}
+.stlrow .swrap{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.stlrow.sub{padding-left:16px;border-left:2px solid var(--line);margin-left:2px}
+.stlrow.dim{opacity:.45}
+.stlrow.dim .switch,.stlrow.dim .btn{pointer-events:none}
+.stlcard h4.stlgh{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.stltop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.stltop span{font-size:12.5px;color:var(--muted)}
+.stltop .tb{display:flex;gap:8px;flex-wrap:wrap}
+.stltop .btn{height:32px;font-size:12px}
+.stlbind{display:inline-flex;align-items:center;gap:6px;margin-top:6px}
+.stlkey.cap{border-color:var(--lime);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18)}
+.stlbind .btn{height:30px;font-size:12px;padding:0 12px}
+html.stblur body>*:not(#stlock){filter:blur(22px) saturate(.6);transition:filter .15s}
 /* the fake Google 404 shown by the Classroom lock */
 #stlock{display:none;position:fixed;inset:0;z-index:2147483647;background:#fff;color:#222;font:15px/22px arial,sans-serif;overflow:auto;padding:15px;text-align:left}
 html.stlocked #stlock{display:block}
@@ -1062,7 +1125,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
       <button class="toolbtn menubtn" id="menubtn" type="button" title="Menu" aria-label="Menu" aria-haspopup="menu" aria-expanded="false"><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></span></button>
     </div>
   </nav>
-  <div class="bmbar" id="bmbar" role="toolbar" aria-label="Bookmarks bar"><div class="bmitems" id="bmitems"></div><button class="bmmore" id="bmmore" type="button" title="More bookmarks" aria-label="More bookmarks" aria-haspopup="menu" hidden><svg class="ic" aria-hidden="true"><use href="#i-chevs"/></svg></button><button class="bmstealth" id="bmstealth" type="button" title="Stealth mode" aria-label="Stealth mode"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span>Stealth</span></button></div>
+  <div class="bmbar" id="bmbar" role="toolbar" aria-label="Bookmarks bar"><div class="bmitems" id="bmitems"></div><button class="bmmore" id="bmmore" type="button" title="More bookmarks" aria-label="More bookmarks" aria-haspopup="menu" hidden><svg class="ic" aria-hidden="true"><use href="#i-chevs"/></svg></button><button class="bmstealth" id="bmstealth" type="button" title="Stealth Modules" aria-label="Stealth Modules"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span>Stealth</span></button></div>
   <div class="progress"><i id="bar"></i></div>
 </header>
 
@@ -1147,19 +1210,41 @@ html.stlocked,html.stlocked body{background:#fff!important}
     <div id="ytgrid"></div>
   </div></div>
   <div class="stlapp" id="stlapp"><div class="stlwrap">
-    <div class="stlhead"><div class="stlbig"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></div><h2>Stealth mode</h2><p>Hide Offgrid the moment you look away.</p></div>
+    <div class="stlhead"><div class="stlbig"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></div><h2>Stealth Modules</h2><p>Switch on only the cover you need. Every switch is remembered in your cookies.</p></div>
+    <div class="stltop"><span id="stlCount"></span><div class="tb"><button class="btn ghost sm" id="stlAllOn" type="button">Turn all on</button><button class="btn ghost sm" id="stlAllOff" type="button">Turn all off</button></div></div>
+
     <div class="stlcard">
-      <h4>How it works</h4>
-      <ul>
-        <li><span class="stlkey">Alt</span> &nbsp;<b>Press Alt on its own</b> to close this tab straight away.</li>
-        <li><b>Leave the tab</b> (switch tabs or windows) and when you come back it shows a Google 404 page. That is the <b>Classroom lock</b>.</li>
-        <li><b>Refreshing won&rsquo;t get you out.</b> The lock is kept in a cookie, so a reload shows the 404 again.</li>
-        <li><b>To get out</b>, press <b>Go to the Classroom home page</b> on the 404. It turns off stealth mode and the Classroom lock, then sends the tab to classroom.google.com. Just reopen Offgrid afterwards.</li>
-        <li>You can also turn stealth mode off right here, below.</li>
-      </ul>
+      <h4>Quick exit</h4>
+      <div class="stlrow"><div><b>Quick Close</b><small id="stlCloseSmall">Tap <span class="stlkey">Alt</span> on its own to close this tab at once.</small>
+        <div class="stlbind"><span class="stlkey" id="stlKeyChip">Alt</span><button class="btn ghost" id="stlBind" type="button">Change key</button><button class="btn ghost" id="stlBindReset" type="button">Reset to Alt</button></div></div>
+        <label class="switch"><input type="checkbox" id="stm_close" data-mod="close" aria-label="Quick Close"><i></i></label></div>
+      <div class="stlrow sub" data-parent="close"><div><b>Double-press to close</b><small>Press the key twice quickly, so a slip of the finger does not close the tab.</small></div><label class="switch"><input type="checkbox" id="stm_dbl" data-mod="dbl" aria-label="Double-press to close"><i></i></label></div>
+      <div class="stlrow sub" data-parent="close"><div><b>Open Classroom as you leave</b><small>Opens a real Classroom tab first, then closes this one.</small></div><label class="switch"><input type="checkbox" id="stm_decoy" data-mod="decoy" aria-label="Open Classroom as you leave"><i></i></label></div>
+      <div class="stlrow sub" data-parent="close"><div><b>Wipe history and saved tabs</b><small>Clears your history and the saved tab list when Quick Close fires.</small></div><label class="switch"><input type="checkbox" id="stm_wipe" data-mod="wipe" aria-label="Wipe history and saved tabs"><i></i></label></div>
     </div>
+
     <div class="stlcard">
-      <div class="stlrow"><div><b>Stealth mode</b><small id="stlState">Off</small></div><button class="btn" id="stlToggle" type="button">Enter stealth mode</button></div>
+      <h4>Cover</h4>
+      <div class="stlrow"><div><b>Classroom disguise</b><small>Shows the Google Classroom icon and the &ldquo;Home - Classroom&rdquo; name on this tab.</small></div><label class="switch"><input type="checkbox" id="stm_disguise" data-mod="disguise" aria-label="Classroom disguise"><i></i></label></div>
+      <div class="stlrow"><div><b>Classroom 404 when you switch tabs</b><small>Leave this tab and it comes back as a Google 404 page.</small></div><label class="switch"><input type="checkbox" id="stm_tab" data-mod="tab" aria-label="Classroom 404 when you switch tabs"><i></i></label></div>
+      <div class="stlrow"><div><b>Classroom 404 when the window loses focus</b><small>Also fires when you click another window while this tab stays visible.</small></div><label class="switch"><input type="checkbox" id="stm_win" data-mod="win" aria-label="Classroom 404 when the window loses focus"><i></i></label></div>
+      <div class="stlrow sub" data-parent="tab,win"><div><b>Keep the 404 after a refresh</b><small>The lock is kept in a cookie, so reloading shows the 404 again. Turn off and a refresh clears it.</small></div><label class="switch"><input type="checkbox" id="stm_sticky" data-mod="sticky" aria-label="Keep the 404 after a refresh"><i></i></label></div>
+      <div class="stlrow"><div><b>Blur when unfocused</b><small>Blurs everything while you look elsewhere. Softer than the 404, and it clears itself when you return.</small></div><label class="switch"><input type="checkbox" id="stm_blur" data-mod="blur" aria-label="Blur when unfocused"><i></i></label></div>
+    </div>
+
+    <div class="stlcard">
+      <h4>Interface</h4>
+      <div class="stlrow"><div><b>Hide the Stealth button</b><small>Removes it from the bookmarks bar. You can still reach this page by typing <b>offgrid://stealth</b> in the address bar.</small></div><label class="switch"><input type="checkbox" id="stm_hidebtn" data-mod="hidebtn" aria-label="Hide the Stealth button"><i></i></label></div>
+      <div class="stlrow"><div><b>Preview the 404</b><small>Shows the fake Google 404 for four seconds, then puts everything back.</small></div><button class="btn ghost" id="stlPreview" type="button">Preview</button></div>
+    </div>
+
+    <div class="stlcard">
+      <h4>Good to know</h4>
+      <ul>
+        <li>If the <b>404</b> is up, press <b>Go to the Classroom home page</b> on it. It clears the lock and sends you to classroom.google.com. Your switches stay as they are, so just reopen Offgrid.</li>
+        <li>Any key works for Quick Close: a single key, a combo like <span class="stlkey">Ctrl</span> + <span class="stlkey">Q</span>, or a lone modifier. A key with no modifier is ignored while you are typing in a box.</li>
+        <li>Keys pressed inside a website&rsquo;s own frame do not reach Offgrid, so click the address bar or the page margin first.</li>
+      </ul>
     </div>
   </div></div>
   <div class="setapp" id="setapp" data-sec="general"><div class="setwrap">
@@ -1180,7 +1265,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
           <div class="setline"><div><b>Show bookmarks bar</b><small>Shows your bookmarks in a bar under the address bar. Drag to reorder, right-click to rename, edit or delete.</small></div><label class="switch"><input type="checkbox" id="setBmbar" aria-label="Show bookmarks bar"><i></i></label></div>
         </div>
         <div class="spcard">
-          <div class="setline"><div><b>Welcome tour</b><small>Two quick missions: disguise your tab, then open a real site, plus a look at Stealth mode. It shows once by itself.</small></div><button class="btn ghost sm" id="tourAgain" type="button">Show again</button></div>
+          <div class="setline"><div><b>Welcome tour</b><small>Two quick missions: disguise your tab, then open a real site, plus a look at Stealth Modules. It shows once by itself.</small></div><button class="btn ghost sm" id="tourAgain" type="button">Show again</button></div>
         </div>
         <div class="spcard">
           <div class="setline"><div><b>Version</b><small>You are running this build of OFFGRID.</small></div><span class="verbadge" id="verBadge"><b id="verRelease">BETA</b><span id="verNum">V1.1</span></span></div>
@@ -1284,6 +1369,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
   <div class="aimain">
     <div class="aihead"><button class="aibt aibt-hist" id="aihistbtn" title="Saved chats" aria-label="Saved chats" type="button"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>Chats</span></button>
       <b><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg> AI chat</b>
+      <button class="aibt aimpick" id="aimodelbtn" title="Choose the AI model" aria-label="Choose the AI model" aria-haspopup="dialog" type="button"><span id="aimodelname">Auto</span><svg class="ic chev" aria-hidden="true"><use href="#i-down"/></svg></button>
       <button class="aibt" id="aiclear" title="New chat" aria-label="New chat" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>New chat</span></button></div>
     <div class="aistat" id="aistat" role="status"></div>
     <div class="aimsgs" id="aimsgs" aria-label="Conversation"></div>
@@ -1291,6 +1377,28 @@ html.stlocked,html.stlocked body{background:#fff!important}
     <div class="aihint" id="aihint">Enter to send · Shift+Enter for a new line · Chats are saved in this browser only.</div>
   </div>
 </section>
+
+<div class="aislow" id="aislow" role="alertdialog" aria-labelledby="aislowT" aria-describedby="aislowP" aria-live="assertive">
+  <b id="aislowT">This is taking a while</b>
+  <p id="aislowP"></p>
+  <div class="aislowbtns"><button class="btn ghost sm" id="aislowno" type="button">Keep waiting</button><button class="btn sm" id="aislowyes" type="button">Switch to a faster model</button></div>
+</div>
+
+<div class="aiqtip" id="aiqtip" role="tooltip">
+  <b>Why the long wait time?</b>
+  <p>OFFGRID&rsquo;s AI runs on <b style="display:inline;margin:0;font-size:inherit">AI Horde</b>, a free network where volunteers share their own GPUs. There are no company servers, so your message waits in line until a volunteer&rsquo;s computer is free. Bigger models and busy hours mean longer waits. Smaller models usually answer much faster.</p>
+</div>
+
+<div class="modal" id="aimodal" role="dialog" aria-modal="true" aria-labelledby="aimTitle">
+  <div class="setcard aimcard">
+    <div class="sethead"><b id="aimTitle">Choose an AI model</b><button class="iconbtn" id="aimclose" type="button" aria-label="Close" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p class="aimlead">These are the models that have workers online right now, ranked from best to worst. <b>Auto</b> uses the best one and moves on to the next if it is busy.</p>
+    <button class="aimauto" id="aimauto" type="button" role="radio" aria-checked="true"></button>
+    <input class="aimsearch" id="aimq" type="search" placeholder="Search models" aria-label="Search models" autocomplete="off" spellcheck="false">
+    <div class="aimlist" id="aimlist" role="radiogroup" aria-label="Models, best first"></div>
+    <div class="aimfoot"><small id="aimmeta" role="status"></small><button class="btn ghost sm" id="aimrefresh" type="button">Refresh list</button></div>
+  </div>
+</div>
 
 <div class="modal" id="restoremodal" role="dialog" aria-modal="true" aria-labelledby="restoreTitle">
   <div class="setcard restorecard">
@@ -1560,7 +1668,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
     if (!u) return 'New tab';
     if (aiRoute(u)) return 'AI chat';
     if (setRoute(u)) return 'Settings';
-    if (stlRoute(u)) return 'Stealth mode';
+    if (stlRoute(u)) return 'Stealth Modules';
     if (t.title) return t.title;
     var sr = srchRoute(u);
     if (sr) return 'Search: ' + sr.q;
@@ -1621,7 +1729,9 @@ html.stlocked,html.stlocked body{background:#fff!important}
     if (onTab && onTab.scrollIntoView) onTab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
+  var stlWiped = false;
   function writeTabs() {
+    if (stlWiped) { try { localStorage.removeItem(TABS_KEY); } catch (e) {} return; }
     if (sessionHold) return; // the previous session is still waiting for the reopen/start-fresh answer
     try {
       if (!settings.restore) { localStorage.removeItem(TABS_KEY); return; }
@@ -1768,7 +1878,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
       viewer.classList.remove('yt', 'srch', 'aitab', 'set'); viewer.classList.add('stl');
       yt.src = 'about:blank'; vpClose(); ytKey = '';
       addr.value = ''; progress(false);
-      t.title = 'Stealth mode'; setStatus('Stealth mode', '');
+      t.title = 'Stealth Modules'; setStatus('Stealth Modules', '');
       stlRender();
       renderTabs(); saveTabs();
       return;
@@ -3007,11 +3117,14 @@ html.stlocked,html.stlocked body{background:#fff!important}
     });
   }
 
-  /* ---------- AI chat: everything goes through the worker, always on Qwen3-14B ----------
-     The page does not pick a model and never talks to the AI service itself. The request is sent to the worker with the
-     same fetch helper that opens websites (wfetch / credFetch) and the worker fills in the model. */
-  var AI_MODEL = { id: 'Qwen3-14B', label: 'Qwen3-14B', reasoning: true, score: 0 }; // id is a placeholder: the worker replaces it
-  var ai = { models: [AI_MODEL], model: AI_MODEL.id, busy: false, ctrl: null, msgs: [], loading: false };
+  /* ---------- AI chat: the worker hands over the models that have workers online, OFFGRID ranks them ----------
+     The worker (/_og/ai/models) only lists which models have workers online right now. This page puts them in order from
+     best to worst, uses the best one (or the one you picked) and, if it is busy or gone, the next best. Everything goes
+     through the worker with the same fetch helper that opens websites (wfetch / credFetch). */
+  var AI_TRY = 3;                        // models tried, best first, before the chat gives up
+  var AI_PICK_KEY = 'offgrid.aimodel.v1';
+  var ai = { models: [], pick: 'auto', model: 'auto', busy: false, ctrl: null, msgs: [], loading: false, loadP: null, loaded: 0, err: '' };
+  try { var aiP0 = localStorage.getItem(AI_PICK_KEY); if (aiP0 && aiP0.length < 200) { ai.pick = aiP0; ai.model = aiP0; } } catch (e) {}
   var aiPanel = $('aipanel'), aiMsgs = $('aimsgs'), aiInput = $('aiinput'), aiSendBtn = $('aisend'), aiStat = $('aistat');
 
   function setAiStat(text, isErr) {
@@ -3019,11 +3132,97 @@ html.stlocked,html.stlocked body{background:#fff!important}
     aiStat.className = 'aistat' + (isErr ? ' err' : '');
   }
 
-  function aiFetch(kind, init) { // kind: 'chat' (the only call the page makes)
+  function aiFetch(kind, init) { // kind: 'chat' or 'models'
     return wfetch('/_og/ai/' + kind, init);
   }
-  function aiLoadModels() {} // nothing to load: the model is fixed
-  function aiCandidates() { return [AI_MODEL]; }
+
+  /* ----- ranking: best to worst -----
+     Strength comes from the size in the model's name (bigger = better, on a log scale), a bonus for good model families,
+     and a penalty for old, base, coding-only and roleplay/story tunes. Then speed counts: workers online and queue wait. */
+  /* long model names get shortened for display: noise like -Instruct, -GGUF, -AWQ, -Q4_K_M and date tags goes, then it is cut at 24 characters */
+  var AI_NAME_MAX = 24;
+  function aiShort(name) {
+    var n = String(name || '');
+    n = n.replace(/[-_. ](gguf|awq|gptq|fp8|fp16|bf16|int4|int8|bnb|4bit|8bit|hf|exl2|q\d(?:_[a-z0-9]+)*)(?=$|[-_. ])/ig, '');
+    n = n.replace(/[-_ ](instruct|chat|it)(?=$|[-_ ])/ig, '');
+    n = n.replace(/[-_](20\d{2}-\d{2}(?:-\d{2})?|\d{4})$/, '');
+    n = n.replace(/^[-_. ]+|[-_. ]+$/g, '');
+    if (n.length > AI_NAME_MAX) n = n.slice(0, AI_NAME_MAX - 1).replace(/[-_. ]+$/, '') + '\u2026';
+    return n || String(name || '');
+  }
+  function aiScore(raw) {
+    var id = String(raw.id || raw.name || ''), parts = id.split('/'), name = parts[parts.length - 1] || id, org = parts.length > 1 ? parts[parts.length - 2] : '';
+    var low = name.toLowerCase(), size = 0, sizeText = '', x;
+    if ((x = /(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*b/.exec(low))) { size = +x[1] * +x[2] * 0.55; sizeText = x[1] + '\u00d7' + x[2] + 'B'; } // mixture of experts: not every expert runs
+    else {
+      var re = /(?:^|[^a-z0-9.])(\d+(?:\.\d+)?)\s*b(?![a-z])/g, big = 0;
+      while ((x = re.exec(low))) big = Math.max(big, +x[1]);
+      size = big; if (big) sizeText = big + 'B';
+      if ((x = /-a(\d+(?:\.\d+)?)b/.exec(low))) size = Math.max(+x[1] * 2.2, big * 0.55); // "30B-A3B": 30B in total, 3B active
+    }
+    var str = size > 0 ? Math.log(size) / Math.LN2 * 10 : 33; // 8B = 30, 14B = 38, 32B = 50, 70B = 61, 123B = 69
+    if (/qwen[-_ ]?3/.test(low)) str += 8;
+    else if (/gpt[-_ ]?oss|deepseek[-_ ]?(r1|v3)/.test(low)) str += 7;
+    else if (/llama[-_ ]?(3\.[123]|4)/.test(low)) str += 5;
+    else if (/qwen[-_ ]?2\.5|glm[-_ ]?4|gemma[-_ ]?3|mistral[-_ ](small|large)|magistral|phi[-_ ]?4|command[-_ ]?a/.test(low)) str += 4;
+    else if (/llama[-_ ]?3|gemma[-_ ]?2|mistral[-_ ]nemo|mixtral|command[-_ ]?r|qwen[-_ ]?2|\byi\b/.test(low)) str += 2;
+    if (/llama[-_ ]?2|pygmalion|\bopt\b|gpt[-_ ]?j|gpt[-_ ]?neo|mythalion|vicuna|\bl2\b/.test(low)) str -= 18;                                  // old
+    if (/uncensor|abliterat|roleplay|\brp\b|[-_]rp|erp|stor(y|ies)|nsfw|lewd|fiction|stheno|mythomax|lumimaid|magnum|euryale|cydonia|tiefighter|rocinante|unslop|anubis|skyfall|behemoth|gutenberg|sao10k/.test(low)) str -= 9; // roleplay / story tunes
+    if (/(^|[-_ ])base($|[-_ ])/.test(low)) str -= 8;                                                                                              // not tuned to follow instructions
+    if (/coder|[-_]code[-_]/.test(low)) str -= 5;
+    if (/\bvl\b|vision|llava/.test(low)) str -= 3;
+    if (/instruct|chat|[-_]it\b/.test(low)) str += 2;
+    var w = raw.workers > 0 ? +raw.workers : 0, eta = raw.eta >= 0 && raw.eta != null ? +raw.eta : null;
+    var speed = (w ? Math.min(5, Math.log(w + 1) / Math.LN2 * 2) : 0) - (eta != null ? Math.min(18, eta / 15) : 0);
+    var reasoning = /qwen[-_ ]?3|qwq|deepseek[-_ ]?r1|[-_ ]r1\b|reason|think|gpt[-_ ]?oss|magistral/.test(low) && !/instruct[-_ ]?2507|non[-_ ]?think|coder/.test(low);
+    return {
+      id: id, label: aiShort(name), full: name, org: org, size: size, sizeText: sizeText, reasoning: reasoning,
+      workers: raw.workers == null ? null : w, eta: eta, queued: raw.queued == null ? null : +raw.queued, performance: raw.performance == null ? null : +raw.performance,
+      strength: str, score: str + speed,
+      level: str >= 70 ? 5 : str >= 58 ? 4 : str >= 46 ? 3 : str >= 34 ? 2 : 1,
+      rank: 0
+    };
+  }
+  function aiRank(list) {
+    var out = (list || []).map(aiScore);
+    out.sort(function (p, q) { return (q.score - p.score) || ((q.workers || 0) - (p.workers || 0)) || (p.label < q.label ? -1 : p.label > q.label ? 1 : 0); });
+    var seen = {};
+    out.forEach(function (m) { seen[m.label] = (seen[m.label] || 0) + 1; });
+    out.forEach(function (m, i) { m.rank = i + 1; if (seen[m.label] > 1) m.label = m.full; }); // same short name twice: keep the full one
+    return out;
+  }
+  function aiFind(id) { for (var i = 0; i < ai.models.length; i++) if (ai.models[i].id === id) return ai.models[i]; return null; }
+  function aiPicked() { return ai.pick !== 'auto' ? aiFind(ai.pick) : null; } // null = Auto (also when the picked model went offline)
+
+  /* the same way the browser asks the worker for anything: wfetch. The list is cached for a minute by the worker. */
+  function aiLoadModels(force) {
+    if (ai.loadP) return ai.loadP;
+    ai.loading = true; ai.err = ''; aiPickLabel(); aiModalDraw();
+    var ctrl = new AbortController(), to = setTimeout(function () { ctrl.abort(); }, 12000);
+    ai.loadP = aiFetch('models' + (force ? '?refresh=1' : ''), { signal: ctrl.signal }).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error(aiErrText(r.status, t)); });
+      return r.json();
+    }).then(function (j) {
+      var data = (Array.isArray(j) ? j : j && j.data) || [];
+      ai.models = aiRank(data.filter(function (m) { return m && typeof m.id === 'string' && m.id; }));
+      ai.loaded = Date.now();
+    }).catch(function (e) {
+      ai.err = e && e.name === 'AbortError' ? 'The worker took too long to answer.' : 'Could not load the model list.';
+    }).then(function () {
+      clearTimeout(to); ai.loading = false; ai.loadP = null; aiPickLabel(); aiModalDraw();
+    });
+    return ai.loadP;
+  }
+  function aiEnsureModels() { return ai.models.length && Date.now() - ai.loaded < 300000 ? Promise.resolve() : aiLoadModels(); }
+  function aiDropModel(id) { ai.models = aiRank(ai.models.filter(function (m) { return m.id !== id; })); aiPickLabel(); aiModalDraw(); }
+
+  /* the models one chat request tries, in order: your pick (if any) first, then the best of the rest */
+  function aiCandidates() {
+    var list = ai.models.slice(), out = [], p = aiPicked();
+    if (p) { out.push(p); list = list.filter(function (m) { return m !== p; }); }
+    out = out.concat(list).slice(0, AI_TRY);
+    return out.length ? out : [{ id: '', label: 'the best model', reasoning: false }]; // list unavailable: the worker chooses
+  }
 
   /* splits <think>…</think> out of streamed text; also copes with a stray </think> */
   function makeSplitter(onReason, onText, onStray) {
@@ -3132,7 +3331,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
   function aiEmpty() {
     aiMsgs.textContent = '';
     var b = el('div', 'aiempty');
-    b.innerHTML = '<div class="aiempty-ic"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></div><h3>How can I help?</h3><p>Ask a question, paste text to rewrite, or get help with code. Answers are written by Qwen3-14B.</p>';
+    b.innerHTML = '<div class="aiempty-ic"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></div><h3>How can I help?</h3><p>Ask a question, paste text to rewrite, or get help with code. OFFGRID uses the best AI model that is online right now. You can change it with the button above.</p>';
     aiMsgs.appendChild(b);
   }
 
@@ -3146,6 +3345,20 @@ html.stlocked,html.stlocked body{background:#fff!important}
       var sm = el('summary', null, 'Thinking…'), tb = el('div', 'aithinkbody');
       d.appendChild(sm); d.appendChild(tb); wrap.appendChild(d);
       m.dEl = d; m.sEl = sm; m.tEl = tb;
+      var q = el('div', 'aiqueue'), qb = el('span');
+      q.style.display = 'none'; q.setAttribute('role', 'status');
+      m.qT = el('b'); m.qS = el('small'); m.qSt = el('span');
+      m.qH = el('button', 'aiq-help', '?'); m.qH.type = 'button'; m.qH.style.display = 'none';
+      m.qH.setAttribute('aria-label', 'Why the long wait time?'); m.qH.setAttribute('aria-describedby', 'aiqtip');
+      m.qH.addEventListener('mouseenter', function () { aiTipShow(m.qH); });
+      m.qH.addEventListener('mouseleave', aiTipHide);
+      m.qH.addEventListener('focus', function () { aiTipShow(m.qH); });
+      m.qH.addEventListener('blur', aiTipHide);
+      m.qH.addEventListener('click', function (e) { e.stopPropagation(); aiTipShow(m.qH); });
+      m.qS.appendChild(m.qSt); m.qS.appendChild(m.qH);
+      qb.appendChild(m.qT); qb.appendChild(m.qS);
+      q.appendChild(el('i', 'aiq-spin')); q.appendChild(qb); wrap.appendChild(q);
+      m.qEl = q;
     }
     m.bEl = el('div', 'aibub'); wrap.appendChild(m.bEl);
     m.aEl = el('div', 'aiacts'); wrap.appendChild(m.aEl);
@@ -3158,6 +3371,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
   function aiPaint(m) {
     var near = aiMsgs.scrollHeight - aiMsgs.scrollTop - aiMsgs.clientHeight < 90;
     if (m.role !== 'user') {
+      if (m.qEl && (m.content || m.reasoning || m.done)) m.qEl.style.display = 'none';
       if (m.reasoning) {
         m.dEl.style.display = '';
         m.tEl.textContent = m.reasoning;
@@ -3185,7 +3399,8 @@ html.stlocked,html.stlocked body{background:#fff!important}
       reasoning: function (t) { if (t) { bot.reasoning += t; aiSched(bot); } },
       content: function (t) { if (t) split(t, false); },
       end: function () { split('', true); },
-      finish: function (r) { bot.finish = r; }
+      finish: function (r) { bot.finish = r; },
+      queue: function (q) { bot.qinfo = q; }
     };
   }
 
@@ -3221,6 +3436,8 @@ html.stlocked,html.stlocked body{background:#fff!important}
       var j;
       try { j = JSON.parse(data); } catch (e) { return; }
       if (j.error) throw new Error(typeof j.error === 'string' ? j.error : (j.error.message || 'AI Horde error'));
+      /* optional queue events from the worker: data: {"queue_position":3,"wait_time":40,"status":"waiting"} */
+      if (!j.choices && (j.queue_position != null || j.wait_time != null || j.status)) sink.queue({ pos: j.queue_position, wait: j.wait_time, status: j.status });
       var c = j.choices && j.choices[0];
       if (c && c.finish_reason) sink.finish(c.finish_reason);
       var d = c && (c.delta || c.message);
@@ -3258,6 +3475,8 @@ html.stlocked,html.stlocked body{background:#fff!important}
       if (!r.ok) {
         return r.text().then(function (t) { var e = new Error(aiErrText(r.status, t)); e.status = r.status; throw e; });
       }
+      var qh = r.headers.get('x-og-queue-position');
+      if (qh != null && qh !== '' && !isNaN(+qh)) bot.qinfo = { pos: +qh };
       return aiReadStream(r, sink);
     }).then(function () {
       if (!bot.content && !bot.reasoning) throw new Error('empty response');
@@ -3336,32 +3555,128 @@ html.stlocked,html.stlocked body{background:#fff!important}
     aiPersist(chat, ai.msgs);
     aiRun(chat);
   }
+  /* ----- waiting for the model: queue status, and an offer to switch to a faster model ----- */
+  var AI_SLOW = 20;     // seconds without a single word before a faster model is offered
+  var AI_POLL = 12000;  // how often the queue numbers are refreshed while waiting (ms)
+  var slowYes = null;
+
+  function aiSlowHide() { $('aislow').classList.remove('on'); slowYes = null; }
+  function aiSlowAsk(fast, curLabel, secs, onYes) {
+    var wait = fast.eta != null ? aiWait(fast.eta).toLowerCase() : 'less busy';
+    $('aislowP').textContent = curLabel + ' is still in the queue after ' + secs + 's. ' + fast.label + ' looks faster (' + wait + '). Switch to it?';
+    $('aislowyes').textContent = 'Switch to ' + fast.label;
+    slowYes = onYes;
+    $('aislow').classList.add('on');
+    if (document.hidden && window.Notification && Notification.permission === 'granted') { // only if the browser already allowed it
+      try { new Notification('OFFGRID AI is still waiting', { body: curLabel + ' is slow. Open OFFGRID to switch to ' + fast.label + '.' }); } catch (e) {}
+    }
+  }
+  $('aislowyes').addEventListener('click', function () { var f = slowYes; aiSlowHide(); if (f) f(); });
+  $('aislowno').addEventListener('click', aiSlowHide);
+
+  /* the "?" next to a long wait: one floating tooltip, placed next to whichever button asks for it */
+  function aiTipShow(btn) {
+    var t = $('aiqtip'); t.classList.add('on');
+    var r = btn.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+    var left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+    var top = r.top - h - 10; if (top < 8) top = r.bottom + 10;
+    t.style.left = left + 'px'; t.style.top = top + 'px';
+  }
+  function aiTipHide() { $('aiqtip').classList.remove('on'); }
+  document.addEventListener('click', aiTipHide);
+
+  /* a faster model worth offering: strong enough, no "thinks first" delay, and a known wait of 15s or less right now.
+     Models already tried for this message are skipped. */
+  var AI_FAST = 15;
+  function aiFastPick(tried) {
+    var best = null, bs = -1e9;
+    ai.models.forEach(function (m) {
+      if (tried.indexOf(m.id) >= 0 || m.level < 2 || m.reasoning || m.eta == null || m.eta > AI_FAST) return;
+      var sc = m.strength - m.eta / 3 + Math.min(5, Math.log((m.workers || 0) + 1) / Math.LN2 * 2);
+      if (sc > bs) { bs = sc; best = m; }
+    });
+    return best;
+  }
+  function aiQueueWait(bot, m) {
+    var cur = (m && m.id && aiFind(m.id)) || m || {}, q = bot.qinfo || {};
+    var w = q.wait != null ? +q.wait : cur.eta;
+    return w != null && w >= 0 ? w : null;
+  }
+  function aiQueueText(bot, m, secs) {
+    var cur = (m && m.id && aiFind(m.id)) || m || {}, q = bot.qinfo || {}, parts = [];
+    if (q.pos != null && +q.pos >= 0) parts.push('Position ' + (+q.pos) + ' in the queue');
+    var wait = aiQueueWait(bot, m);
+    if (wait != null) parts.push(wait < 8 ? 'should start in seconds' : 'about ' + (wait < 90 ? Math.round(wait) + 's' : Math.round(wait / 60) + ' min') + ' estimated');
+    if (cur.workers) parts.push(cur.workers + (cur.workers === 1 ? ' worker' : ' workers') + ' online');
+    parts.push(secs + 's waited');
+    return parts.join(' \u00b7 ');
+  }
+
   function aiRun(chat) {
     var myMsgs = ai.msgs, history = aiHistory();
     var bot = aiAddMsg('assistant');
     aiBusy(true);
-    var cands = aiCandidates(), i = 0, t0 = Date.now(), label = cands[0].label;
+    var pre = ai.ctrl = new AbortController(); // lets Stop work while the model list is still loading
+    var cands = [], tried = [], i = 0, t0 = Date.now(), tw = t0, label = '', cur = null, sw = null, asked = false, polled = Date.now(), wasWaiting = true;
+    function waiting() { return !bot.content && !bot.reasoning; }
+    function showQueue() {
+      var secs = Math.round((Date.now() - tw) / 1000), q = bot.qinfo || {};
+      var title = !cands.length ? 'Finding the best model\u2026' : (q.status === 'processing' ? 'Starting ' : 'In queue for ') + label;
+      var sub = cands.length ? aiQueueText(bot, cur, secs) : secs + 's';
+      bot.qT.textContent = title; bot.qSt.textContent = sub;
+      var ew = cands.length ? aiQueueWait(bot, cur) : null;
+      bot.qH.style.display = ew != null && ew > 15 ? '' : 'none';
+      if (bot.qEl.style.display === 'none') { bot.qEl.style.display = ''; aiMsgs.scrollTop = aiMsgs.scrollHeight; }
+      setAiStat(title + ' \u00b7 ' + sub);
+    }
+    function offer() {
+      var fast = aiFastPick(tried);
+      if (!fast) return; // nothing clearly fast right now: keep checking as the list refreshes
+      asked = true;       // offered once per message: never nag again after Switch or Keep waiting
+      aiSlowAsk(fast, label, Math.round((Date.now() - tw) / 1000), function () { sw = fast; if (ai.ctrl) ai.ctrl.abort(); });
+    }
+    showQueue();
     var timer = setInterval(function () {
-      if (!bot.content && !bot.reasoning) setAiStat('Thinking… ' + Math.round((Date.now() - t0) / 1000) + 's');
+      if (waiting()) {
+        wasWaiting = true;
+        showQueue();
+        if (cands.length && !asked && Date.now() - tw >= AI_SLOW * 1000) offer();
+        if (Date.now() - polled > AI_POLL) { polled = Date.now(); aiLoadModels(true); } // fresh queue numbers
+      } else if (wasWaiting) {
+        wasWaiting = false; aiSlowHide(); aiTipHide(); bot.qEl.style.display = 'none';
+        setAiStat(bot.content ? 'Writing\u2026' : 'Thinking\u2026');
+      }
     }, 1000);
     function attempt() {
-      var m = cands[i]; label = m.label;
-      setAiStat('Thinking…');
+      var m = cands[i]; cur = m; label = m.label; tw = Date.now(); bot.qinfo = null; tried.push(m.id);
       return aiStream(m, history, bot).then(function () { return m; }).catch(function (err) {
-        if (err && err.name === 'AbortError') throw err;
+        if (err && err.name === 'AbortError') {
+          if (!sw) throw err;
+          var f = sw; sw = null; // the person accepted the faster model: start over with it first
+          aiSetPick(f.id);
+          toast('Switched to ' + f.label + '. Change it any time with the model button.');
+          cands = aiCandidates(); i = 0;
+          bot.content = ''; bot.reasoning = ''; bot.finish = ''; wasWaiting = true;
+          return attempt();
+        }
+        if (err && err.status === 409 && m.id) aiDropModel(m.id); // nobody serves it any more
         if (++i < cands.length) {
-          setAiStat('Trying again…', true);
+          setAiStat(m.label + ' is busy, trying ' + cands[i].label + '\u2026', true);
           return attempt();
         }
         throw err;
       });
     }
-    attempt().then(function (m) {
+    aiEnsureModels().then(function () {
+      if (pre.signal.aborted) { var ae = new Error('aborted'); ae.name = 'AbortError'; throw ae; }
+      cands = aiCandidates();
+      return attempt();
+    }).then(function (m) {
       bot.done = true;
       if (!bot.content) { bot.content = '(The model stopped while still thinking. Ask again.)'; bot.error = true; }
       aiPaint(bot);
       aiPersist(chat, myMsgs);
-      setAiStat('Answered in ' + Math.round((Date.now() - t0) / 1000) + 's');
+      setAiStat('Answered by ' + m.label + ' in ' + Math.round((Date.now() - t0) / 1000) + 's');
     }).catch(function (err) {
       bot.done = true;
       if (err && err.name === 'AbortError') {
@@ -3373,8 +3688,88 @@ html.stlocked,html.stlocked body{background:#fff!important}
       }
       aiPaint(bot);
       aiPersist(chat, myMsgs);
-    }).then(function () { clearInterval(timer); aiBusy(false); });
+    }).then(function () { clearInterval(timer); aiSlowHide(); aiTipHide(); bot.qEl.style.display = 'none'; aiBusy(false); });
   }
+
+  /* ---------- model picker window ---------- */
+  function aiPickLabel() {
+    var n = $('aimodelname'), p = aiPicked(), top = ai.models[0], t;
+    if (!ai.models.length) t = ai.loading ? 'Finding models…' : 'Auto';
+    else if (p) t = p.label;
+    else t = 'Auto · ' + top.label;
+    if (n) n.textContent = t;
+    var b = $('aimodelbtn');
+    if (b) b.title = 'AI model: ' + t + ' (click to change)';
+  }
+  function aiSetPick(id) {
+    ai.pick = id || 'auto'; ai.model = ai.pick;
+    try { localStorage.setItem(AI_PICK_KEY, ai.pick); } catch (e) {}
+    aiPickLabel();
+  }
+  function aiWait(s) { return s < 8 ? 'Fast' : s < 90 ? '~' + Math.round(s) + 's wait' : '~' + Math.round(s / 60) + ' min wait'; }
+  function aiAgo(t) { var s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 5 ? 'just now' : s < 90 ? s + 's ago' : Math.round(s / 60) + ' min ago'; }
+  function aiModalOpen() {
+    $('aimodal').classList.add('on');
+    $('aimq').value = '';
+    aiModalDraw();
+    if (!ai.loading && (!ai.models.length || Date.now() - ai.loaded > 60000)) aiLoadModels();
+    setTimeout(function () { var s = $('aimlist').querySelector('.sel') || $('aimauto'); if (s) s.focus(); }, 30);
+  }
+  function aiModalClose() { $('aimodal').classList.remove('on'); try { $('aimodelbtn').focus(); } catch (e) {} }
+  function aiModalDraw() {
+    var modal = $('aimodal');
+    if (!modal || !modal.classList.contains('on')) return;
+    var list = $('aimlist'), auto = $('aimauto'), p = aiPicked(), q = $('aimq').value.trim().toLowerCase();
+    // the Auto card: says which models it would use right now
+    auto.textContent = '';
+    var rk = el('span', 'aimrk'); rk.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>';
+    var body = el('span', 'aimbody'); body.appendChild(el('b', null, 'Auto · best available'));
+    var top = ai.models.slice(0, AI_TRY).map(function (m) { return m.label; });
+    body.appendChild(el('small', null, top.length ? 'Right now: ' + top.join(' → ') + (ai.models.length > AI_TRY ? ' …' : '') : 'Uses the best model that is online, and the next one if it is busy.'));
+    var ck = el('span', 'aimchk'); ck.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>';
+    auto.appendChild(rk); auto.appendChild(body); auto.appendChild(ck);
+    auto.classList.toggle('sel', !p); auto.setAttribute('aria-checked', p ? 'false' : 'true');
+    $('aimq').style.display = ai.models.length > 7 ? '' : 'none';
+    // the ranked list
+    list.textContent = '';
+    var shown = ai.models.filter(function (m) { return !q || (m.id + ' ' + m.label).toLowerCase().indexOf(q) >= 0; });
+    if (!ai.models.length) {
+      list.appendChild(el('div', 'aimmsg', ai.loading ? 'Checking which models are online…' : ai.err ? ai.err + ' Press “Refresh list” to try again.' : 'No AI workers are online right now. Press “Refresh list” in a minute.'));
+    } else if (!shown.length) {
+      list.appendChild(el('div', 'aimmsg', 'No model matches “' + $('aimq').value.trim() + '”.'));
+    }
+    shown.forEach(function (m) {
+      var row = el('button', 'aimrow' + (m.rank === 1 ? ' top' : '') + (p === m ? ' sel' : '')); row.type = 'button';
+      row.setAttribute('role', 'radio'); row.setAttribute('aria-checked', p === m ? 'true' : 'false'); row.title = m.full || m.id;
+      row.appendChild(el('span', 'aimrk', String(m.rank)));
+      var bd = el('span', 'aimbody'); bd.appendChild(el('b', null, m.label));
+      var sub = [m.org, m.sizeText].filter(Boolean).join(' · ');
+      if (sub) bd.appendChild(el('small', null, sub));
+      var chips = el('span', 'aimchips');
+      if (m.rank === 1) chips.appendChild(el('i', 'hl', 'Best'));
+      if (m.reasoning) chips.appendChild(el('i', 'hl', 'Thinks first'));
+      if (m.workers) chips.appendChild(el('i', null, m.workers + (m.workers === 1 ? ' worker' : ' workers')));
+      if (m.eta != null) chips.appendChild(el('i', null, aiWait(m.eta)));
+      if (chips.childNodes.length) bd.appendChild(chips);
+      row.appendChild(bd);
+      var mt = el('span', 'aimmeter'); mt.title = 'Strength ' + m.level + ' of 5';
+      for (var k = 1; k <= 5; k++) mt.appendChild(el('u', k <= m.level ? 'on' : ''));
+      row.appendChild(mt);
+      var c2 = el('span', 'aimchk'); c2.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>'; row.appendChild(c2);
+      row.addEventListener('click', function () { aiSetPick(m.id); aiModalClose(); toast('Using ' + m.label); });
+      list.appendChild(row);
+    });
+    $('aimmeta').textContent = ai.loading ? 'Refreshing…' : ai.models.length ? ai.models.length + (ai.models.length === 1 ? ' model' : ' models') + ' online · updated ' + aiAgo(ai.loaded) : '';
+    $('aimrefresh').disabled = ai.loading;
+  }
+  $('aimodelbtn').addEventListener('click', aiModalOpen);
+  $('aimclose').addEventListener('click', aiModalClose);
+  $('aimodal').addEventListener('click', function (e) { if (e.target === $('aimodal')) aiModalClose(); });
+  $('aimauto').addEventListener('click', function () { aiSetPick('auto'); aiModalClose(); toast('Auto: best available model'); });
+  $('aimrefresh').addEventListener('click', function () { aiLoadModels(true); });
+  $('aimq').addEventListener('input', aiModalDraw);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('aimodal').classList.contains('on')) aiModalClose(); });
+  aiPickLabel();
 
   /* ---------- message actions: copy, edit, regenerate, delete ---------- */
   function copyText(t) {
@@ -3781,6 +4176,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
     $('setHistory').checked = settings.history !== false;
     $('setBmbar').checked = settings.bmbar !== false;
     renderLook();
+    if (typeof stlDisguiseSync === 'function') stlDisguiseSync();
   }
   function settingsChanged() { settingsSave(); applyTab(); renderSettings(); }
 
@@ -4463,14 +4859,22 @@ html.stlocked,html.stlocked body{background:#fff!important}
       if (d.offgrid === 'find') { var r = F.run(String(d.q || ''), !!d.back, !!d.fresh); post({ offgrid: 'findres', n: r.n, i: r.i, q: d.q }); }
       else if (d.offgrid === 'findclear') F.clear();
       else if (d.offgrid === 'zoom') { var z = +d.z || 1; document.documentElement.style.zoom = z === 1 ? '' : String(z); }
+      else if (d.offgrid === 'bind' && d.b && typeof d.b === 'object') qb = d.b;
     });
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); post({ offgrid: 'findkey' }); }
     }, true);
-    var altSolo = false;
-    document.addEventListener('keydown', function (e) { if (e.key === 'Alt') { if (!e.repeat) altSolo = true; } else altSolo = false; }, true);
+    var altSolo = false, qb = { t: 'solo', key: 'Alt' }; /* the Quick Close key: the parent sends the current one */
+    document.addEventListener('keydown', function (e) {
+      if (qb.t === 'solo') { if (e.key === qb.key) { if (!e.repeat) altSolo = true; } else altSolo = false; return; }
+      altSolo = false;
+      if (e.repeat || e.code !== qb.code || !!e.ctrlKey !== !!qb.ctrl || !!e.altKey !== !!qb.alt || !!e.shiftKey !== !!qb.shift || !!e.metaKey !== !!qb.meta) return;
+      var el = e.target;
+      if (!qb.ctrl && !qb.alt && !qb.meta && el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      e.preventDefault(); post({ offgrid: 'altkey' });
+    }, true);
     document.addEventListener('mousedown', function () { altSolo = false; }, true);
-    document.addEventListener('keyup', function (e) { if (e.key === 'Alt' && altSolo) { altSolo = false; post({ offgrid: 'altkey' }); } }, true);
+    document.addEventListener('keyup', function (e) { if (qb.t === 'solo' && e.key === qb.key && altSolo) { altSolo = false; post({ offgrid: 'altkey' }); } }, true);
     var bypass = false;
     function dl(a) { /* true when the parent takes over the download */
       var h = a.href || '', n = a.getAttribute('download') || '';
@@ -4715,6 +5119,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
     var t = tabOfWindow(e.source); if (!t) return;
     if (d.offgrid === 'hready') {
       t.helper = true;
+      try { e.source.postMessage({ offgrid: 'bind', b: stlBindGet() }, '*'); } catch (x) {}
       if (zoomOf(t) !== 1) { try { e.source.postMessage({ offgrid: 'zoom', z: zoomOf(t) }, '*'); } catch (x) {} }
       if (t === T && fbar.classList.contains('on') && fq.value) { fCount(''); }
     } else if (d.offgrid === 'findres') {
@@ -4722,7 +5127,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
       clearTimeout(fWait);
       if (d.q === fq.value) fResult({ n: +d.n || 0, i: +d.i || 0 }, d.q);
     } else if (d.offgrid === 'altkey') {
-      if (t === T) stlAlt();
+      if (t === T) stlQuickClose();
     } else if (d.offgrid === 'findkey') {
       if (t === T) findOpen();
     } else if (d.offgrid === 'dl') {
@@ -5271,7 +5676,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
 
   var TOUR_STEPS = [
     { id: 'welcome', tag: 'Welcome \u00b7 about a minute', title: 'Ready to go off the grid?',
-      text: 'This is the fun part. Finish <b>2 quick missions</b> and you unlock:<ul><li>A one-click <b>disguise</b> for your tab</li><li>A live, anonymous way into blocked sites</li><li><b>Stealth mode</b> that hides Offgrid behind a Google 404</li><li>The shortcuts most people never find</li></ul><p>Once you hit start, you are in until the end.</p>',
+      text: 'This is the fun part. Finish <b>2 quick missions</b> and you unlock:<ul><li>A one-click <b>disguise</b> for your tab</li><li>A live, anonymous way into blocked sites</li><li><b>Stealth Modules</b>: switches for a quick-close key, a Google 404 cover and more</li><li>The shortcuts most people never find</li></ul><p>Once you hit start, you are in until the end.</p>',
       next: "Let's go", skip: 'Maybe later' },
     { id: 'disguise', gate: true, click: true, tag: 'Mission 1 of 2', target: function () { return $('home'); }, title: 'Disguise your tab',
       text: 'Teacher walking by? One click turns this tab into <b>Google Classroom</b>: the icon and the name both change. <b>Click the glowing logo</b> to do it. Right-click it any time to pick your own tab name.',
@@ -5298,12 +5703,12 @@ html.stlocked,html.stlocked body{background:#fff!important}
       text: 'The <b>three lines</b> open the menu: new tab, reopen a closed tab, bookmarks, history, copy link and <b>Full screen</b>. Full screen slides the top and bottom bars away. Move your mouse to the very top edge to bring back an <b>arrow</b> that takes you out again, or press <b>Esc</b>.' },
     { id: 'bookmarks', tag: 'Power move', target: function () { return $('starbtn'); }, title: 'Bookmarks',
       text: 'Star a page to keep it. Bookmarks appear in the bar under the address bar and as <b>Favourites</b> on the home page. Right-click one to rename or edit it.' },
-    { id: 'stealth', tag: 'Power move', target: function () { return $('bmstealth'); }, title: 'Stealth mode',
-      text: 'The <b>Stealth</b> button at the far right of the bookmarks bar turns the tab into <b>Google Classroom</b> and opens the stealth page. Once you enter stealth mode, press <b>Alt</b> on its own to close the tab. If you leave the tab, it shows a <b>Google 404</b> when you come back, and a refresh will not remove it. Press <b>Go to the Classroom home page</b> on the 404 to switch it off.' },
+    { id: 'stealth', tag: 'Power move', target: function () { return $('bmstealth'); }, title: 'Stealth Modules',
+      text: 'The <b>Stealth</b> button at the far right of the bookmarks bar opens <b>Stealth Modules</b>: a page of switches. Turn on <b>Quick Close</b> to shut the tab with one key (<b>Alt</b> by default, and you can rebind it), the <b>Classroom disguise</b>, or the <b>Google 404</b> that covers the tab when you look away. Every switch is remembered.' },
     { id: 'finale', finale: true, tag: 'Mission complete', title: 'You are officially off the grid',
       text: function () {
         var row = function (label, on, off) { return '<li' + (on ? '' : ' class="off"') + '>' + (on ? label : label + ' (' + off + ')') + '</li>'; };
-        return 'Here is what you unlocked:<ul>' + row('Tab disguise', tourFlags.disguise, 'skipped') + row('Browse mode', tourFlags.site, 'skipped') + row('Stealth mode', true, '') + '</ul><p>Search for something or open a favourite to start. Happy browsing!</p>';
+        return 'Here is what you unlocked:<ul>' + row('Tab disguise', tourFlags.disguise, 'skipped') + row('Browse mode', tourFlags.site, 'skipped') + row('Stealth Modules', true, '') + '</ul><p>Search for something or open a favourite to start. Happy browsing!</p>';
       }, next: 'Start browsing' }
   ];
 
@@ -5609,24 +6014,81 @@ html.stlocked,html.stlocked body{background:#fff!important}
   $('updLater').addEventListener('click', function () { verLater = true; $('updmodal').classList.remove('on'); });
   $('verCheck').addEventListener('click', function () { verStatus('Checking...'); verCheck(true); });
 
-  /* ---------- stealth mode: offgrid://stealth ----------
-     "Stealth" arms a tripwire. While it is armed, leaving the tab turns on the Classroom lock: the whole page is replaced by a
-     Google 404 and that is remembered in a cookie (and localStorage as a back-up), so a refresh shows the 404 again.
-     The only ways out are the button on the 404 and the switches on the Stealth page. */
+  /* ---------- Stealth Modules: offgrid://stealth ----------
+     Every feature is its own switch. Each switch is saved as a cookie (og_m_<id>=1 or 0) with a copy in localStorage as a back-up.
+     The Quick Close key is saved as og_bind. The 404 lock itself (og_cls_lock) is what makes a refresh show the 404 again. */
   var STL_LS = 'offgrid.stealth.v1', STL_TITLE = 'Error 404 (Not Found)!!1', STL_HOME = 'https://classroom.google.com/';
   var STL_BLANK = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23fff%22/%3E%3C/svg%3E';
-  var stlOldIcon = null, stlAltSolo = false;
+  var STL_MODS = [
+    { id: 'close', def: false }, { id: 'dbl', def: false, parent: ['close'] }, { id: 'decoy', def: true, parent: ['close'] }, { id: 'wipe', def: false, parent: ['close'] },
+    { id: 'disguise', def: false }, { id: 'tab', def: false }, { id: 'win', def: false },
+    { id: 'sticky', def: true, parent: ['tab', 'win'] }, { id: 'blur', def: false }, { id: 'hidebtn', def: false }
+  ];
+  var STL_DEF_BIND = { t: 'solo', key: 'Alt', label: 'Alt' };
+  var stlOldIcon = null, stlMem = false, stlReady = false, stlLastClose = 0, stlPrevT = 0;
+  var stlSolo = false, stlCapturing = false, stlCapMod = '', stlCapMulti = false;
+
   function stlRoute(u) { return /^offgrid:\/\/stealth\/?$/i.test(u || ''); }
-  function stlCookie(k) { return k === 's' ? 'og_stealth' : 'og_cls_lock'; }
   function stlStore() { try { var j = JSON.parse(localStorage.getItem(STL_LS) || 'null'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } }
-  function stlGet(k) {
-    try { if (('; ' + document.cookie).indexOf('; ' + stlCookie(k) + '=1') >= 0) return true; } catch (e) {}
-    return !!stlStore()[k];
+  function stlSave(j) { try { localStorage.setItem(STL_LS, JSON.stringify(j)); } catch (e) {} }
+  function stlCookieGet(n) {
+    try { var m = new RegExp('(?:^|; )' + n + '=([^;]*)').exec(document.cookie); return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; }
   }
-  function stlSet(k, on) {
-    try { document.cookie = stlCookie(k) + '=' + (on ? '1; max-age=31536000' : '0; max-age=0') + '; path=/; SameSite=Lax'; } catch (e) {}
-    try { var j = stlStore(); if (on) j[k] = 1; else delete j[k]; localStorage.setItem(STL_LS, JSON.stringify(j)); } catch (e) {}
+  function stlCookieSet(n, v) { // v === null removes it
+    try { document.cookie = n + '=' + (v === null ? '; max-age=0' : encodeURIComponent(v) + '; max-age=31536000') + '; path=/; SameSite=Lax'; } catch (e) {}
   }
+  function stlModDef(id) { for (var i = 0; i < STL_MODS.length; i++) if (STL_MODS[i].id === id) return STL_MODS[i]; return null; }
+  function stlMod(id) {
+    var c = stlCookieGet('og_m_' + id);
+    if (c === '1') return true;
+    if (c === '0') return false;
+    var m = stlStore().m;
+    if (m && typeof m[id] === 'boolean') return m[id];
+    var d = stlModDef(id); return d ? d.def : false;
+  }
+  function stlModSet(id, on) {
+    stlCookieSet('og_m_' + id, on ? '1' : '0');
+    var j = stlStore(); if (!j.m || typeof j.m !== 'object') j.m = {}; j.m[id] = !!on; stlSave(j);
+  }
+  /* the lock state: cookie + localStorage, so a refresh brings the 404 back */
+  function stlLockGet() {
+    try { if (/(?:^|; )og_cls_lock=1/.test(document.cookie)) return true; } catch (e) {}
+    return !!stlStore().l;
+  }
+  function stlLockSet(on) {
+    try { document.cookie = 'og_cls_lock=' + (on ? '1; max-age=31536000' : '0; max-age=0') + '; path=/; SameSite=Lax'; } catch (e) {}
+    var j = stlStore(); if (on) j.l = 1; else delete j.l; stlSave(j);
+  }
+  /* the Quick Close key */
+  function stlBindGet() {
+    var raw = stlCookieGet('og_bind'), b = null;
+    try { b = raw ? JSON.parse(raw) : stlStore().k; } catch (e) { b = stlStore().k; }
+    if (b && (b.t === 'solo' || b.t === 'combo') && typeof b.label === 'string' && b.label) return b;
+    return STL_DEF_BIND;
+  }
+  function stlBindSet(b) {
+    var j = stlStore();
+    if (!b || (b.t === 'solo' && b.key === 'Alt')) { delete j.k; stlCookieSet('og_bind', null); }
+    else { j.k = b; stlCookieSet('og_bind', JSON.stringify(b)); }
+    stlSave(j); stlPushBind();
+  }
+  function stlPushBind() {
+    try { tabs.forEach(function (t) { if (t.helper && t.frame && t.frame.contentWindow) t.frame.contentWindow.postMessage({ offgrid: 'bind', b: stlBindGet() }, '*'); }); } catch (e) {}
+  }
+  function stlBindIsDefault() { var b = stlBindGet(); return b.t === 'solo' && b.key === 'Alt'; }
+  /* one-time move from the old single "Stealth mode" switch */
+  (function stlMigrate() {
+    try {
+      var j = stlStore();
+      if (j.mig) return;
+      var old = /(?:^|; )og_stealth=1/.test(document.cookie) || j.s;
+      if (old) { stlModSet('close', true); stlModSet('tab', true); stlModSet('win', true); }
+      j = stlStore(); j.mig = 1; delete j.s; stlSave(j);
+      if (old) stlCookieSet('og_stealth', null);
+    } catch (e) {}
+  })();
+
+  /* ---- the Google 404 cover ---- */
   function stlLocked() { return document.documentElement.classList.contains('stlocked'); }
   function stlPaint() { // while locked the tab looks like a plain Google 404: its title, and a blank icon
     if (document.title !== STL_TITLE) document.title = STL_TITLE;
@@ -5648,26 +6110,28 @@ html.stlocked,html.stlocked body{background:#fff!important}
     new MutationObserver(function () { if (stlLocked()) stlPaint(); })
       .observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href'] });
   } catch (e) {}
-  function stlRender() {
-    var s = stlGet('s');
-    $('bmstealth').classList.toggle('on', s);
-    $('stlState').textContent = s ? 'On. Leaving this tab locks it behind a 404 page.' : 'Off';
-    $('stlToggle').textContent = s ? 'Turn off stealth mode' : 'Enter stealth mode';
-    $('stlToggle').classList.toggle('ghost', s);
-  }
   function stlLockNow() {
-    if (!stlGet('s') || stlGet('l')) return;
-    stlSet('l', true); stlLockOn(true); stlRender();
+    if (stlMem || stlLocked()) return;
+    stlMem = true;
+    if (stlMod('sticky')) stlLockSet(true);
+    stlLockOn(true);
   }
-  function stlSync() {
-    var l = stlGet('l');
+  function stlUnlock() { stlMem = false; stlLockSet(false); stlLockOn(false); }
+  function stlSync() { // cookie says locked (e.g. another tab) or this tab holds the lock in memory
+    var l = stlMem || stlLockGet();
     if (l !== stlLocked()) stlLockOn(l);
-    stlRender();
+    stlBlurOn(false);
   }
-  function stlLeave() { // open Classroom in a new tab first, then close Offgrid
+  function stlBlurOn(on) { document.documentElement.classList.toggle('stblur', !!on && stlMod('blur')); }
+
+  /* ---- leaving ---- */
+  function stlWipe() {
+    try { stlWiped = true; hlog = []; histSave(); histFlush(); localStorage.removeItem(TABS_KEY); } catch (e) {}
+  }
+  function stlLeave(decoy) { // optionally open Classroom in a new tab first, then close Offgrid
     var w = null;
-    try { w = window.open(STL_HOME, '_blank'); } catch (e) {}
-    if (!w) { // pop-up blocked: Classroom takes over this tab instead
+    if (decoy) { try { w = window.open(STL_HOME, '_blank'); } catch (e) {} }
+    if (decoy && !w) { // pop-up blocked: Classroom takes over this tab instead
       try { (window.top || window).location.replace(STL_HOME); } catch (e) { location.replace(STL_HOME); }
       return;
     }
@@ -5676,32 +6140,165 @@ html.stlocked,html.stlocked body{background:#fff!important}
       try { location.replace('about:blank'); } catch (e) {}
     }, 300);
   }
-  function stlAlt() { // Alt on its own: out of here
-    if (!stlGet('s') || stlGet('l')) return;
-    stlLeave();
+  function stlQuickClose() {
+    if (!stlMod('close') || stlLocked()) return;
+    if (stlMod('dbl')) {
+      var now = Date.now();
+      if (now - stlLastClose > 700) { stlLastClose = now; toast('Press ' + stlBindGet().label + ' again to close'); return; }
+    }
+    if (stlMod('wipe')) stlWipe();
+    stlLeave(stlMod('decoy'));
   }
-  document.addEventListener('visibilitychange', function () { if (document.hidden) stlLockNow(); else stlSync(); });
+
+  /* ---- the Quick Close key: a lone modifier (Alt by default) or any key / combo ---- */
+  var STL_MODKEYS = { Alt: 1, Control: 1, Shift: 1, Meta: 1 };
+  function stlEditable(el) { return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
+  function stlComboLabel(e) {
+    var k = e.key, c = e.code || '';
+    if (/^Key[A-Z]$/.test(c)) k = c.slice(3);
+    else if (/^Digit\d$/.test(c)) k = c.slice(5);
+    else if (k === ' ') k = 'Space';
+    else if (k.length === 1) k = k.toUpperCase();
+    return (e.ctrlKey ? 'Ctrl+' : '') + (e.altKey ? 'Alt+' : '') + (e.shiftKey ? 'Shift+' : '') + (e.metaKey ? 'Meta+' : '') + k;
+  }
+  function stlComboMatch(e, b) {
+    return e.code === b.code && !!e.ctrlKey === !!b.ctrl && !!e.altKey === !!b.alt && !!e.shiftKey === !!b.shift && !!e.metaKey === !!b.meta;
+  }
+  function stlCapEnd(b) {
+    stlCapturing = false; stlCapMod = ''; stlCapMulti = false;
+    if (b) { stlBindSet(b); toast('Quick Close key: ' + b.label); }
+    stlUiRender();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (stlCapturing) { // the next key you press becomes the new Quick Close key
+      e.preventDefault(); e.stopPropagation();
+      if (e.repeat) return;
+      if (STL_MODKEYS[e.key]) { if (stlCapMod && stlCapMod !== e.key) stlCapMulti = true; stlCapMod = stlCapMod || e.key; $('stlKeyChip').textContent = e.key + '…'; return; }
+      if (e.key === 'Unidentified' || e.key === 'Dead') return;
+      stlCapEnd({ t: 'combo', code: e.code, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey, meta: e.metaKey, label: stlComboLabel(e) });
+      return;
+    }
+    var b = stlBindGet();
+    if (b.t === 'solo') {
+      if (e.key === b.key) { if (!e.repeat) stlSolo = true; } else stlSolo = false;
+      return;
+    }
+    stlSolo = false;
+    if (e.repeat || !stlComboMatch(e, b)) return;
+    if (!b.ctrl && !b.alt && !b.meta && stlEditable(e.target)) return; // plain keys must not fire while typing
+    e.preventDefault(); e.stopPropagation();
+    stlQuickClose();
+  }, true);
+  document.addEventListener('keyup', function (e) {
+    if (stlCapturing) {
+      e.preventDefault(); e.stopPropagation();
+      if (STL_MODKEYS[e.key] && stlCapMod === e.key && !stlCapMulti) stlCapEnd({ t: 'solo', key: e.key, label: e.key });
+      else if (STL_MODKEYS[e.key]) { stlCapMod = ''; stlCapMulti = false; $('stlKeyChip').textContent = 'Press a key…'; }
+      return;
+    }
+    var b = stlBindGet();
+    if (b.t === 'solo' && e.key === b.key && stlSolo) { stlSolo = false; stlQuickClose(); }
+  }, true);
+  document.addEventListener('mousedown', function () { stlSolo = false; }, true);
+
+  /* ---- when you look away ---- */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (stlMod('tab') || stlMod('win')) stlLockNow(); stlBlurOn(true); }
+    else stlSync();
+  });
   window.addEventListener('blur', function () {
-    setTimeout(function () { if (!document.hasFocus()) stlLockNow(); }, 80); // focus moving into a page frame is not leaving
+    setTimeout(function () { // focus moving into a page frame is not leaving
+      if (document.hasFocus()) return;
+      if (stlMod('win')) stlLockNow();
+      stlBlurOn(true);
+    }, 80);
   });
   window.addEventListener('focus', stlSync);
   window.addEventListener('pageshow', stlSync);
   window.addEventListener('storage', stlSync);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Alt') { if (!e.repeat) stlAltSolo = true; } else stlAltSolo = false; }, true);
-  document.addEventListener('mousedown', function () { stlAltSolo = false; }, true);
-  document.addEventListener('keyup', function (e) { if (e.key === 'Alt' && stlAltSolo) { stlAltSolo = false; stlAlt(); } }, true);
 
-  $('bmstealth').addEventListener('click', function () {
-    if (settings.fav !== 'classroom' || effName() !== clsName()) { settings.fav = 'classroom'; settings.name = clsName(); settingsChanged(); } // Classroom icon + name
-    openToolTab('offgrid://stealth', stlRoute);
+  /* ---- the Classroom disguise switch follows Settings and the logo click ---- */
+  function stlDisguiseOn() { return settings.fav === 'classroom'; }
+  function stlDisguiseSync() {
+    if (!stlReady) return;
+    var on = stlDisguiseOn();
+    if (stlMod('disguise') !== on) stlModSet('disguise', on);
+    stlUiRender();
+  }
+
+  /* ---- the page ---- */
+  function stlHideBtn() { $('bmstealth').style.display = stlMod('hidebtn') ? 'none' : ''; }
+  function stlUiRender() {
+    var on = 0;
+    STL_MODS.forEach(function (m) {
+      var el = $('stm_' + m.id); if (!el) return;
+      var v = m.id === 'disguise' ? stlDisguiseOn() : stlMod(m.id);
+      el.checked = v;
+      if (v && !m.parent) on++;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.stlrow[data-parent]'), function (row) {
+      var ps = row.getAttribute('data-parent').split(','), any = ps.some(function (p) { return stlMod(p); });
+      row.classList.toggle('dim', !any);
+    });
+    var top = STL_MODS.filter(function (m) { return !m.parent; }).length;
+    $('stlCount').textContent = on + ' of ' + top + ' modules on';
+    var b = stlBindGet(), lbl = b.label;
+    $('stlKeyChip').textContent = stlCapturing ? 'Press a key…' : lbl;
+    $('stlKeyChip').classList.toggle('cap', stlCapturing);
+    $('stlBind').textContent = stlCapturing ? 'Cancel' : 'Change key';
+    $('stlBindReset').disabled = stlBindIsDefault() && !stlCapturing;
+    $('stlCloseSmall').innerHTML = (b.t === 'solo' ? 'Tap <span class="stlkey">' + lbl + '</span> on its own to close this tab at once.' : 'Press <span class="stlkey">' + lbl + '</span> to close this tab at once.');
+    $('bmstealth').classList.toggle('on', on > 0);
+    stlHideBtn();
+  }
+  function stlRender() { stlUiRender(); }
+  function stlApplyMod(id, on) {
+    if (id === 'disguise') {
+      if (on) { settings.fav = 'classroom'; settings.name = clsName(); }
+      else { settings.fav = 'default'; settings.name = 'default'; }
+      stlModSet('disguise', on);
+      settingsChanged(); tourNote('disguise');
+      return;
+    }
+    stlModSet(id, on);
+    if (id === 'blur' && !on) stlBlurOn(false);
+    stlUiRender();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#stlapp input[data-mod]'), function (el) {
+    el.addEventListener('change', function () { stlApplyMod(el.getAttribute('data-mod'), el.checked); });
   });
-  $('stlToggle').addEventListener('click', function () {
-    if (stlGet('s')) { stlSet('s', false); stlSet('l', false); stlLockOn(false); toast('Stealth mode off'); }
-    else { stlSet('s', true); toast('Stealth mode on'); }
-    stlRender();
+  function stlAll(on) {
+    STL_MODS.forEach(function (m) {
+      if (m.parent || m.id === 'hidebtn') return; // sub-options and the button toggle stay as they are
+      if (m.id === 'disguise') stlApplyMod('disguise', on); else stlModSet(m.id, on);
+    });
+    stlUiRender(); toast(on ? 'All modules on' : 'All modules off');
+  }
+  $('stlAllOn').addEventListener('click', function () { stlAll(true); });
+  $('stlAllOff').addEventListener('click', function () { stlAll(false); });
+  $('stlBind').addEventListener('click', function () {
+    if (stlCapturing) { stlCapEnd(null); return; }
+    stlCapturing = true; stlCapMod = ''; stlCapMulti = false; stlUiRender();
   });
-  $('stlGo').addEventListener('click', function () { stlSet('s', false); stlSet('l', false); stlLockOn(false); stlLeave(); });
-  if (stlGet('l')) stlLockOn(true);
+  $('stlBindReset').addEventListener('click', function () {
+    stlCapturing = false; stlBindSet(null); stlUiRender(); toast('Quick Close key reset to Alt');
+  });
+  $('stlPreview').addEventListener('click', function () {
+    if (stlLocked()) return;
+    stlLockOn(true);
+    setTimeout(function () { if (!stlMem && !stlLockGet()) stlLockOn(false); }, 4000);
+  });
+  $('bmstealth').addEventListener('click', function () { openToolTab('offgrid://stealth', stlRoute); });
+  $('stlGo').addEventListener('click', function () { stlUnlock(); stlLeave(true); });
+
+  stlReady = true;
+  if (stlModDef('disguise')) { // a saved choice wins, so the disguise comes back with the cookie
+    var stlSaved = stlCookieGet('og_m_disguise');
+    if (stlSaved === '1' && settings.fav !== 'classroom') { settings.fav = 'classroom'; settings.name = clsName(); settingsSave(); applyTab(); renderSettings(); }
+    else if (stlSaved === '0' && settings.fav === 'classroom') { settings.fav = 'default'; settings.name = 'default'; settingsSave(); applyTab(); renderSettings(); }
+  }
+  if (stlLockGet()) stlLockOn(true);
+  stlDisguiseSync();
   stlRender();
 
 
