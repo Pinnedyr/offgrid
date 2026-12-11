@@ -631,6 +631,14 @@ form.address{position:relative}
 @media(max-width:1280px){.toolbtn{width:34px;padding:0;justify-content:center}.tools{padding-left:0}}
 .bmbar{background:var(--chrome);border-top:0;min-height:34px;padding:2px 12px 4px}
 @media(max-width:620px){.tools{margin-left:auto}}
+:root{--ai-green:#2fcf6a;--ai-green-rgb:47,207,106}
+.lcard.green .tic{color:var(--ai-green);background:rgba(var(--ai-green-rgb),.12);border-color:rgba(var(--ai-green-rgb),.32)}
+.lcard.green:hover .tic,.lcard.green:focus-visible .tic{background:rgba(var(--ai-green-rgb),.2)}
+.lcard.green:before{background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(var(--ai-green-rgb),.16),transparent 60%)}
+.lcard.green:hover,.lcard.green:focus-visible{border-color:rgba(var(--ai-green-rgb),.5)}
+.lcard.green:hover .arr{color:var(--ai-green)}
+.bmstealth{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:28px;margin-left:auto;padding:0 11px 0 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font:700 12px Manrope,system-ui,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.bmstealth .ic{width:15px;height:15px}
 .lcard.orange .tic{color:#ff9f43;background:rgba(255,159,67,.12);border-color:rgba(255,159,67,.34)}
 .lcard.orange:before{background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(255,159,67,.16),transparent 60%)}
 .lcard.orange:hover,.lcard.orange:focus-visible{border-color:rgba(255,159,67,.5);box-shadow:0 22px 50px rgba(0,0,0,.45),0 0 40px rgba(255,159,67,.08)}
@@ -702,6 +710,7 @@ html,body{overflow:hidden}
 <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
 <symbol id="i-console" viewBox="0 0 24 24"><path d="M6.5 7h11a4.5 4.5 0 0 1 4.45 3.85l.6 4.4a2.8 2.8 0 0 1-4.85 2.2L16 15.5H8l-1.7 1.95a2.8 2.8 0 0 1-4.85-2.2l.6-4.4A4.5 4.5 0 0 1 6.5 7z"/><path d="M7 10.5v3M5.5 12h3M15.5 11.2h.01M18 13.2h.01"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
 </svg>
 
@@ -729,7 +738,7 @@ html,body{overflow:hidden}
       <button class="toolbtn menubtn" type="button" tabindex="-1" aria-label="Menu"><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></span></button>
     </div>
   </nav>
-  <div class="bmbar" role="toolbar"><div class="bmitems"><div class="bmi" role="link"><span class="bmav">W</span><span class="bmt">Wikipedia</span></div><div class="bmi" role="link"><span class="bmav">M</span><span class="bmt">Maps</span></div><div class="bmi" role="link"><span class="bmav">G</span><span class="bmt">GitHub</span></div><div class="bmi" role="link"><span class="bmav">N</span><span class="bmt">News</span></div><div class="bmi" role="link"><span class="bmav">R</span><span class="bmt">Reddit</span></div></div></div>
+  <div class="bmbar" role="toolbar"><div class="bmitems"><div class="bmi" role="link"><span class="bmav">W</span><span class="bmt">Wikipedia</span></div><div class="bmi" role="link"><span class="bmav">M</span><span class="bmt">Maps</span></div><div class="bmi" role="link"><span class="bmav">G</span><span class="bmt">GitHub</span></div><div class="bmi" role="link"><span class="bmav">N</span><span class="bmt">News</span></div><div class="bmi" role="link"><span class="bmav">R</span><span class="bmt">Reddit</span></div></div><button class="bmstealth" type="button" tabindex="-1" aria-label="Stealth Modules"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span>Stealth</span></button></div>
   <div class="progress"><i></i></div>
 </header>
 <main class="hero" id="landing" data-pos="left">
@@ -743,7 +752,7 @@ html,body{overflow:hidden}
    <div class="lleft">
     <div class="lgreet rv" style="--i:0"><span class="pd"></span><span id="lgreet">Welcome back</span><i></i><small id="lclock"></small></div>
     <h1 class="rv" style="--i:1">Browse the web<br><span class="grad">off the grid.</span></h1>
-    <p class="lsub rv" style="--i:2">Search anything, watch videos, chat with AI, or jump straight back into your favourites. Everything you need, one tap away.</p>
+    <p class="lsub rv" style="--i:2">Search anything, watch videos, chat with AI, or jump straight into your shortcuts. Everything you need, one tap away.</p>
     <div class="lsearch rv" style="--i:3">
       <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
       <input type="text" spellcheck="false" placeholder="Search the web or type a website…" aria-label="Search the web or type a website" tabindex="-1">
@@ -752,17 +761,13 @@ html,body{overflow:hidden}
     <div class="lpower rv" style="--i:14"><button type="button" tabindex="-1"><span class="pd"></span>Powered by <strong>What The Facqkuit</strong></button></div>
    </div>
    <div class="lright">
-    <div class="lgrid">
-      <button class="lcard  rv" style="--i:5" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><b>AI chat</b><span class="d">Ask questions, get ideas, and get help with homework or writing.</span></button><button class="lcard red rv" style="--i:6" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-youtube"/></svg></span><b>YouTube</b><span class="d">Trending videos, music, gaming and your favourite channels.</span></button><button class="lcard blue rv" style="--i:7" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><b>What The Facqkuit</b><span class="d">Visit our home on the web and see what is new.</span></button><button class="lcard blue rv" style="--i:10" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><b>Settings</b><span class="d">Make it yours: tab look, bookmarks bar and more.</span></button>
-    </div>
-    <div class="lcols">
-      <section class="lpanel rv" style="--i:11" aria-label="Favourites"><h3><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Favourites</h3><div class="lfavs"><button class="lfav" type="button" tabindex="-1"><span class="av">W</span><span class="n">Wikipedia</span></button><button class="lfav" type="button" tabindex="-1"><span class="av">M</span><span class="n">Maps</span></button><button class="lfav" type="button" tabindex="-1"><span class="av">G</span><span class="n">GitHub</span></button><button class="lfav" type="button" tabindex="-1"><span class="av">N</span><span class="n">News</span></button><button class="lfav" type="button" tabindex="-1"><span class="av">R</span><span class="n">Reddit</span></button><button class="lfav" type="button" tabindex="-1"><span class="av">S</span><span class="n">Spotify</span></button></div></section>
-      <button class="lcard orange rv" style="--i:12" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-console"/></svg></span><b>Games</b><span class="d">Play games right in your browser.</span></button>
+    <div class="lgrid" id="lshort">
+      <button class="lcard green rv" style="--i:5" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><b>AI chat</b><span class="d">Ask questions, get ideas, and get help with homework or writing.</span></button><button class="lcard red rv" style="--i:6" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-youtube"/></svg></span><b>YouTube</b><span class="d">Trending videos, music, gaming, news and your favourite channels.</span></button><button class="lcard blue rv" style="--i:7" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><b>What The Facqkuit</b><span class="d">Visit our home on the web and see what is new.</span></button><button class="lcard blue rv" style="--i:8" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><b>Settings</b><span class="d">Make it yours: tab look, bookmarks bar and more.</span></button><button class="lcard orange rv" style="--i:9" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-console"/></svg></span><b>Games</b><span class="d">Play games right in your browser.</span></button>
     </div>
    </div>
   </div>
 </main>
-<div id="vertag" style="position:fixed;left:10px;bottom:8px;z-index:5;pointer-events:none;font:10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);opacity:.55">BETA V1.1</div>
+<div id="vertag" style="position:fixed;left:10px;bottom:8px;z-index:5;pointer-events:none;font:10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);opacity:.55">BETA V1.8</div>
 </body></html></script>
 </div></section>
 
