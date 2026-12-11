@@ -3,7 +3,7 @@
 <head>
 <script>
 /* ===== OFFGRID version config (edit these two for each release) ===== */
-window.OFFGRID = { release: 'BETA', version: 'V1.10' };
+window.OFFGRID = { release: 'BETA', version: 'V1.11' };
 (function () {
   var o = window.OFFGRID;
   try { console.log('%cOFFGRID%c ' + o.release + ' ' + o.version, 'background:#c8ff5f;color:#11170d;font-weight:800;padding:2px 6px;border-radius:4px', 'color:#7ef0c0'); } catch (e) {}
@@ -545,6 +545,25 @@ body.browsing .status{display:flex}
 .restorelist .ic{width:14px;height:14px;color:var(--lime)}
 .restorebtns{display:flex;gap:8px;justify-content:flex-end}
 #restoremodal{z-index:65}
+/* ---------- "this AI site does not work yet" popup ---------- */
+#aisitemodal{z-index:66}
+.aisitecard{width:min(470px,100%);position:relative}
+.aisitetop{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.aisiteico{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border-radius:12px;background:rgba(var(--acc-rgb),.14);border:1px solid rgba(var(--acc-rgb),.3);color:var(--lime)}
+.aisiteico .ic{width:20px;height:20px}
+.aisitetag{font:10px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);border:1px solid rgba(var(--acc-rgb),.35);border-radius:999px;padding:4px 9px}
+.aisitecard h3{margin:0 0 8px;font-size:21px;line-height:1.2;letter-spacing:-.03em;overflow-wrap:anywhere}
+.aisitecard p{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.6}
+.aisitecard p b{color:var(--text);font-weight:700}
+.aisitelist{list-style:none;margin:0 0 18px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;border:1px solid var(--line);border-radius:12px;background:var(--sf)}
+.aisitelist li{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45}
+.aisitelist li::before{content:"";flex:0 0 auto;width:6px;height:6px;margin-top:7px;border-radius:50%;background:var(--lime)}
+.aisitebtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.aisitebtns .btn{gap:8px}
+.aisitebtns .btn .ic{width:16px;height:16px}
+.aisiteany{display:block;margin:14px auto 0;padding:4px 6px;border:0;background:none;color:var(--t3);font:12px Manrope,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.aisiteany:hover,.aisiteany:focus-visible{color:var(--text)}
+@media(max-width:480px){.aisitebtns{flex-direction:column-reverse}.aisitebtns .btn{width:100%}}
 
 /* ---------- bookmarks bar ---------- */
 .bmbar{display:flex;align-items:center;gap:6px;padding:3px 20px;min-height:36px;border-top:1px solid var(--line)}
@@ -943,6 +962,35 @@ nav .tools .toolbtn:hover,nav .tools .toolbtn[aria-expanded="true"]{border-color
 .locor{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font:11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .locor:before,.locor:after{content:"";flex:1;height:1px;background:var(--line)}
 .settc{margin-top:12px}.settc .tcrow{margin-top:6px}
+/* ---------- first screen: transfer code or location ---------- */
+.wlc{width:min(440px,100%);padding:26px 24px 24px;text-align:left}
+.wlchead{text-align:center;margin:0 0 20px}
+.wlclogo{display:block;width:48px;height:48px;margin:0 auto 12px;border-radius:13px;box-shadow:0 0 0 6px rgba(var(--acc-rgb),.07),0 10px 30px rgba(var(--acc-rgb),.16)}
+.wlchead h3{margin:0 0 6px;font-size:22px}
+.wlchead p{margin:0;font-size:13px}
+.wlcsec{padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--sf-rgb),.55)}
+.wlcsech{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+.wlcico{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid rgba(var(--acc-rgb),.3);background:rgba(var(--acc-rgb),.1);color:var(--lime)}
+.wlcico .ic{width:18px;height:18px}
+.wlcsech label,.wlcsech b{display:block;margin:0 0 3px;font:700 14.5px Manrope,system-ui,sans-serif;letter-spacing:-.01em;color:var(--text)}
+.wlcsech small{display:block;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.wlcfield{gap:0;padding:4px;border:1px solid rgba(var(--acc-rgb),.38);border-radius:12px;background:var(--sf);transition:border-color .2s,box-shadow .2s}
+.wlcfield:focus-within{border-color:var(--lime);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.16)}
+.wlcfield input[type=text]{height:38px!important;border:0!important;background:transparent!important;padding:0 10px!important;font-size:12.5px!important}
+.wlcfield .btn{height:38px;padding:0 18px;font-size:13px;border-radius:9px}
+.wlc .tcmsg{min-height:0;margin:0!important;font-size:12.5px;line-height:1.5}
+.wlc .tcmsg:not(:empty){margin:10px 2px 0!important}
+.wlc .locor{margin:16px 0}
+.wlcloc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wlcopt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:104px;padding:14px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--ov-rgb),.03);color:var(--text);text-align:left;font-family:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.wlcopt:hover,.wlcopt:focus-visible{border-color:var(--lime);background:rgba(var(--acc-rgb),.09);outline:none;transform:translateY(-1px)}
+.wlcopt:focus-visible{box-shadow:0 0 0 3px rgba(var(--acc-rgb),.16)}
+.wlcflag{width:26px;height:19px;margin:0 0 8px;flex:none}
+.ic.wlcflag{width:21px;height:21px;margin-bottom:6px;color:var(--lime)}
+.wlcopt b{font:700 14.5px Manrope,system-ui,sans-serif}
+.wlcopt small{font-size:12px;line-height:1.45;color:var(--muted)}
+@media(max-width:420px){.wlc{padding:22px 16px 16px}.wlcsec{padding:14px}.wlcloc{grid-template-columns:1fr}.wlcopt{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px}.wlcflag,.ic.wlcflag{margin:0}.wlcopt small{flex-basis:100%}}
+
 .tab.restpill{flex:0 0 auto;max-width:none;border:1px dashed rgba(var(--acc-rgb),.55);background:rgba(var(--acc-rgb),.08);color:var(--text);cursor:default;padding-right:4px}
 .tab.restpill span{white-space:nowrap}
 .tab.restpill .rb{display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
@@ -1149,6 +1197,7 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3M16 7l3 3M13.5 9.5l2 2"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
@@ -1357,7 +1406,7 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
         </div>
         <div class="spcard pad">
           <h4 class="cardt">Transfer code</h4>
-          <p class="setnote">Move your chats, login, theme and settings to another copy or version of OFFGRID.</p>
+          <p class="setnote">Move everything to another copy or version of OFFGRID: AI chats, Offgrid Social (login, group chats and DMs), home page shortcuts, bookmarks, history, open tabs, theme, Stealth switches and all settings.</p>
           <div class="settc"><label class="fld" for="stcIn"><span>Have a code? Paste it to restore</span></label>
             <div class="tcrow"><input type="text" id="stcIn" placeholder="OG1-… paste transfer code" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="stcGo" type="button">Restore</button></div>
             <p class="tcmsg" id="stcMsg" role="status" aria-live="polite"></p></div>
@@ -1487,6 +1536,21 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
   </div>
 </div>
 
+<div class="modal" id="aisitemodal" role="dialog" aria-modal="true" aria-labelledby="aisiteTitle" aria-describedby="aisiteText">
+  <div class="setcard aisitecard">
+    <div class="aisitetop"><span class="aisiteico"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><span class="aisitetag" id="aisiteTag">Beta</span></div>
+    <h3 id="aisiteTitle"></h3>
+    <p id="aisiteText"></p>
+    <ul class="aisitelist">
+      <li>Several AI models to choose from, ranked best first</li>
+      <li>Auto mode asks the top models at once and gives you the quickest answer</li>
+      <li>Your chats are saved in this browser only</li>
+    </ul>
+    <div class="aisitebtns"><button class="btn ghost" id="aisiteNo" type="button">Not now</button><button class="btn" id="aisiteYes" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>Try Offgrid AI chat</button></div>
+    <button class="aisiteany" id="aisiteAny" type="button"></button>
+  </div>
+</div>
+
 <div class="modal" id="bmmodal" role="dialog" aria-modal="true" aria-labelledby="bmmTitle">
   <div class="setcard bmcard">
     <h3 id="bmmTitle">Edit bookmark</h3>
@@ -1518,22 +1582,33 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
   <button class="ctxi mmset" id="setbtn" type="button" role="menuitem"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Settings</span></button>
 </div>
 <div class="modal" id="langmodal" role="dialog" aria-modal="true" aria-labelledby="langTitle" style="z-index:70">
-  <div class="setcard updcard">
-    <div class="tcbox tchot">
-      <label class="tclab" for="tcIn">Used OFFGRID before? Paste your transfer code</label>
-      <small>Coming from an older version? Paste your code here instead of picking a location. It brings back your chats, settings and login.</small>
-      <div class="tcrow">
+  <div class="setcard updcard wlc">
+    <div class="wlchead">
+      <img class="wlclogo" id="wlcLogo" alt="">
+      <h3 id="langTitle">Welcome to OFFGRID</h3>
+      <p>Pick one of the two to get started. It takes a few seconds.</p>
+    </div>
+    <div class="wlcsec">
+      <div class="wlcsech">
+        <span class="wlcico"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg></span>
+        <div><label for="tcIn">Used OFFGRID before?</label><small>Paste your transfer code to bring back your AI chats, Offgrid Social, home page, bookmarks, theme and settings.</small></div>
+      </div>
+      <div class="tcrow wlcfield">
         <input type="text" id="tcIn" placeholder="OG1-… paste transfer code" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="tcMsg">
         <button class="btn sm" id="tcGo" type="button">Restore</button>
       </div>
       <p class="tcmsg" id="tcMsg" role="status" aria-live="polite"></p>
     </div>
-    <div class="locor">New here? Pick your location</div>
-    <h3 id="langTitle">Where are you located?</h3>
-    <p>Norway gets the Norwegian tab name and Offgrid Social; Other uses English.</p>
-    <div class="updbtns">
-      <button class="btn ghost" id="langNo" type="button">Norway</button>
-      <button class="btn ghost" id="langEn" type="button">Other</button>
+    <div class="locor">or start fresh</div>
+    <div class="wlcsec wlcnew">
+      <div class="wlcsech">
+        <span class="wlcico"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span>
+        <div><b>New here? Where are you located?</b><small>This sets the tab name and what you get. You can change it later in Settings.</small></div>
+      </div>
+      <div class="wlcloc">
+        <button class="wlcopt" id="langNo" type="button"><svg class="wlcflag" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" rx="3" fill="#ba0c2f"/><path d="M6 0h4v16H6zM0 6h22v4H0z" fill="#fff"/><path d="M7 0h2v16H7zM0 7h22v2H0z" fill="#00205b"/></svg><b>Norway</b><small>Norwegian tab name and Offgrid Social</small></button>
+        <button class="wlcopt" id="langEn" type="button"><svg class="ic wlcflag" aria-hidden="true"><use href="#i-globe"/></svg><b>Other</b><small>Everything in English</small></button>
+      </div>
     </div>
   </div>
 </div>
@@ -1545,7 +1620,7 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
     <div class="updvers"><span id="updCur">V0</span><i>&rarr;</i><span id="updNew">V0</span></div>
     <div class="tcbox">
       <span class="tclab">Transfer code</span>
-      <small>Copy this before you update. Paste it into the new version's first screen to keep your group chats, messages, theme and settings.</small>
+      <small>Copy this before you update. Paste it into the new version's first screen to keep your AI chats, Offgrid Social, home page, bookmarks, history, open tabs, theme and settings.</small>
       <div class="tcrow">
         <input type="text" id="tcOut" readonly value="Preparing…" aria-label="Transfer code" spellcheck="false">
         <button class="btn ghost sm" id="tcCopy" type="button" disabled>Copy</button>
@@ -1891,6 +1966,7 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
 
   function addTab(url, activate) {
     if (tabs.length >= MAX_TABS) { toast('Tab limit reached (' + MAX_TABS + ')'); return null; }
+    if (aiSiteBlock(url, 'tab')) return null;
     var t = mkTab(url || null);
     t.fresh = true;
     tabs.push(t);
@@ -2184,9 +2260,120 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
     });
   }
 
+  /* ---------- the 50 big AI sites do not work through Offgrid yet: offer the built-in AI chat instead ----------
+     [name, host, host, ...]; a host also covers its subdomains. To add a site, add a line. */
+  var AI_SITES = [
+    ['Sora', 'sora.com', 'sora.chatgpt.com'],
+    ['ChatGPT', 'chatgpt.com', 'chat.openai.com', 'chat.com'],
+    ['Gemini', 'gemini.google.com', 'bard.google.com'],
+    ['Claude', 'claude.ai', 'claude.com'],
+    ['Microsoft Copilot', 'copilot.microsoft.com'],
+    ['Perplexity', 'perplexity.ai'],
+    ['DeepSeek', 'deepseek.com'],
+    ['Grok', 'grok.com', 'x.ai'],
+    ['Meta AI', 'meta.ai'],
+    ['Le Chat', 'chat.mistral.ai'],
+    ['Poe', 'poe.com'],
+    ['Character.AI', 'character.ai'],
+    ['Google AI Studio', 'aistudio.google.com'],
+    ['NotebookLM', 'notebooklm.google.com'],
+    ['You.com', 'you.com'],
+    ['Midjourney', 'midjourney.com'],
+    ['Leonardo', 'leonardo.ai'],
+    ['Runway', 'runwayml.com'],
+    ['ElevenLabs', 'elevenlabs.io'],
+    ['Suno', 'suno.com'],
+    ['Udio', 'udio.com'],
+    ['QuillBot', 'quillbot.com'],
+    ['Grammarly', 'grammarly.com'],
+    ['Janitor AI', 'janitorai.com'],
+    ['Kimi', 'kimi.com', 'kimi.moonshot.cn'],
+    ['Qwen', 'chat.qwen.ai', 'tongyi.aliyun.com'],
+    ['Doubao', 'doubao.com'],
+    ['Phind', 'phind.com'],
+    ['Pi', 'pi.ai'],
+    ['Replika', 'replika.com'],
+    ['Cursor', 'cursor.com'],
+    ['Replit', 'replit.com'],
+    ['Lovable', 'lovable.dev'],
+    ['v0', 'v0.dev', 'v0.app'],
+    ['Bolt', 'bolt.new'],
+    ['Manus', 'manus.im'],
+    ['Genspark', 'genspark.ai'],
+    ['Gamma', 'gamma.app'],
+    ['Ideogram', 'ideogram.ai'],
+    ['Pika', 'pika.art'],
+    ['Kling', 'klingai.com'],
+    ['Luma', 'lumalabs.ai'],
+    ['HeyGen', 'heygen.com'],
+    ['Synthesia', 'synthesia.io'],
+    ['Jasper', 'jasper.ai'],
+    ['Copy.ai', 'copy.ai'],
+    ['Writesonic', 'writesonic.com'],
+    ['OpenRouter', 'openrouter.ai'],
+    ['Groq', 'groq.com']
+  ];
+  /* AI chats that live on a path of a bigger site */
+  var AI_PATHS = [
+    ['HuggingChat', 'huggingface.co', /^\/chat(\/|$)/],
+    ['Microsoft Copilot', 'bing.com', /^\/(chat|copilot)(\/|$)/]
+  ];
+  var aiSiteOk = {}, aiSitePend = null; // sites the person chose to open anyway (until the page is reloaded)
+  function aiSiteOf(url) {
+    var u;
+    try { u = new URL(url); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol)) return null;
+    var h = u.hostname.toLowerCase().replace(/^www\./, ''), i, j, d;
+    for (i = 0; i < AI_SITES.length; i++) {
+      for (j = 1; j < AI_SITES[i].length; j++) {
+        d = AI_SITES[i][j];
+        if (h === d || h.slice(-d.length - 1) === '.' + d) return { name: AI_SITES[i][0], host: h, key: AI_SITES[i][0] };
+      }
+    }
+    for (i = 0; i < AI_PATHS.length; i++) {
+      d = AI_PATHS[i][1];
+      if ((h === d || h.slice(-d.length - 1) === '.' + d) && AI_PATHS[i][2].test(u.pathname)) return { name: AI_PATHS[i][0], host: h, key: AI_PATHS[i][0] };
+    }
+    return null;
+  }
+  /* true when the popup took over, so the caller must not load the page */
+  function aiSiteBlock(url, how) {
+    var hit = url ? aiSiteOf(url) : null;
+    if (!hit || aiSiteOk[hit.key]) return false;
+    aiSitePend = { url: url, how: how, key: hit.key };
+    var o = window.OFFGRID || {};
+    $('aisiteTag').textContent = ((o.release || 'Beta') + ' ' + (o.version || '')).trim();
+    $('aisiteTitle').textContent = hit.name + ' doesn\u2019t work in Offgrid yet';
+    var p = $('aisiteText');
+    p.textContent = '';
+    p.appendChild(document.createTextNode('Offgrid is still in beta, and AI sites like ' + hit.name + ' need sign-ins and live connections it can\u2019t carry yet. The good news: '));
+    p.appendChild(el('b', null, 'Offgrid has its own AI chat built in'));
+    p.appendChild(document.createTextNode(', ready to use right now.'));
+    $('aisiteAny').textContent = 'Open ' + hit.host + ' anyway (it will probably not load)';
+    $('aisitemodal').classList.add('on');
+    $('aisiteYes').focus();
+    return true;
+  }
+  function aiSiteClose() {
+    $('aisitemodal').classList.remove('on');
+    var p = aiSitePend; aiSitePend = null;
+    return p;
+  }
+  $('aisiteYes').addEventListener('click', function () { aiSiteClose(); openAiTab(); });
+  $('aisiteNo').addEventListener('click', function () { aiSiteClose(); try { addr.value = T.hist[T.idx] && !/^offgrid:/.test(T.hist[T.idx]) ? T.hist[T.idx] : ''; } catch (e) {} });
+  $('aisiteAny').addEventListener('click', function () {
+    var p = aiSiteClose();
+    if (!p) return;
+    aiSiteOk[p.key] = true;
+    if (p.how === 'tab') addTab(p.url); else go(p.url);
+  });
+  $('aisitemodal').addEventListener('click', function (e) { if (e.target === $('aisitemodal')) $('aisiteNo').click(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('aisitemodal').classList.contains('on')) $('aisiteNo').click(); });
+
   function go(raw, push) {
     var url = normalize(raw);
     if (!url) { addr.focus(); return; }
+    if (aiSiteBlock(url, 'go')) return;
     T.lite = false;
     if (push !== false) {
       T.hist = T.hist.slice(0, T.idx + 1);
@@ -4543,7 +4730,7 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
       lf[(li + (e.shiftKey ? -1 : 1) + lf.length) % lf.length].focus();
     }
   });
-  if (!LANG_SET) { $('langmodal').classList.add('on'); $('tcIn').focus(); }
+  if (!LANG_SET) { $('wlcLogo').src = $('brandimg').src; $('langmodal').classList.add('on'); $('tcIn').focus(); }
   Object.keys(FAVS).forEach(function (k) { if (FAVS[k].fb) favLoad(k); }); // warm the cache so switching icons is instant
   $('setbtn').addEventListener('click', function () { openSettings(); });
   $('presetDef').addEventListener('click', function () { settings.fav = 'default'; settings.name = 'default'; settingsChanged(); });
@@ -4584,7 +4771,12 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
   }
   function sitesSave() {
     clearTimeout(sitesTimer);
-    sitesTimer = setTimeout(function () {
+    sitesTimer = setTimeout(sitesWrite, 200);
+  }
+  function sitesFlush() { if (sitesTimer) sitesWrite(); }
+  function sitesWrite() {
+    clearTimeout(sitesTimer); sitesTimer = 0;
+    {
       var s = sitesLoad();
       for (var tries = 0; tries < 30; tries++) {
         try { localStorage.setItem(SITES_KEY, JSON.stringify(s)); return; }
@@ -4595,7 +4787,7 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
           delete s[old];
         }
       }
-    }, 200);
+    }
   }
   function siteGet(site, create) {
     var s = sitesLoad(), r = s[site];
@@ -6408,10 +6600,10 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
 
   /* ---------- transfer code: move everything to a newer version ----------
      The update screen shows a code. Pasting it into "Do you have a transfer code?" in the new version's first popup
-     restores settings, theme, bookmarks, AI chats, Offgrid Social (group chats, DMs and the login that owns them:
+     restores settings, theme, home page shortcuts, bookmarks, history, downloads list, open tabs, site logins, video progress, AI chats and the picked AI model, Offgrid Social (group chats, DMs and the login that owns them:
      the messages themselves live on the server, tied to that login) and the Stealth switches, then skips setup.
      Format: OG1-<g|r>-<crc32 hex>-<base64url>  (g = gzip, r = raw). Only keys on the allow-list below are ever read or written. */
-  var TC_SKIP = { 'offgrid.tabs.v1': 1, 'offgrid.tour.v2': 1 };           // open tabs and the tour flag are handled separately
+  var TC_SKIP = { 'offgrid.tour.v2': 1 };                                // the tour flag is set by tcApply; everything else (open tabs included) travels in the code
   function tcKeyOk(k) { return typeof k === 'string' && k.length < 200 && !TC_SKIP[k] && (k.indexOf('offgrid.') === 0 || k.indexOf('og.social.') === 0 || k.indexOf('groupchat-auth-v1') === 0); }
   function tcCrc(str) {
     var t = tcCrc.t;
@@ -6449,6 +6641,9 @@ html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
     return o;
   }
   function tcMake() {
+    try { flushSaves(); } catch (e) {}   // open tabs + history
+    try { progFlush(); } catch (e) {}    // video progress
+    try { sitesFlush(); } catch (e) {}   // site logins and cookies
     var raw = new TextEncoder().encode(JSON.stringify(tcCollect()));
     var done = function (m, bytes) { var b = tcB64(bytes); return 'OG1-' + m + '-' + tcCrc(m + b) + '-' + b; };
     if (typeof CompressionStream === 'undefined') return Promise.resolve(done('r', raw));
