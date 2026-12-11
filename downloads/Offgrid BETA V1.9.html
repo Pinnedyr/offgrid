@@ -3,7 +3,7 @@
 <head>
 <script>
 /* ===== OFFGRID version config (edit these two for each release) ===== */
-window.OFFGRID = { release: 'BETA', version: 'V1.8' };
+window.OFFGRID = { release: 'BETA', version: 'V1.9' };
 (function () {
   var o = window.OFFGRID;
   try { console.log('%cOFFGRID%c ' + o.release + ' ' + o.version, 'background:#c8ff5f;color:#11170d;font-weight:800;padding:2px 6px;border-radius:4px', 'color:#7ef0c0'); } catch (e) {}
@@ -827,10 +827,6 @@ form.address{position:relative}
 .lcard.blue:hover .arr{color:#8fc7ff}
 .lcard.blue:hover .tic{background:rgba(120,180,255,.20)}
 @media(min-width:621px){
-  .lcols{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .lcols>.lcard{align-self:stretch}
-  .lcols .lfavs{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .lcols .lfav:nth-child(n+7){display:none}
 }
 
 /* ---------- main menu (three lines) ---------- */
@@ -989,8 +985,8 @@ html[data-theme="paper"]{--bg:#f8f3ec;--bg-rgb:248,243,236;--panel:#fffdf9;--tex
 @media(max-width:620px){.lpencil{bottom:12px;right:12px}.lpop{right:14px;bottom:64px}}
 /* AI chat icon: always green, whatever theme is picked (themes only change --lime / --acc-rgb) */
 :root{--ai-green:#2fcf6a;--ai-green-rgb:47,207,106}
-#chipai .tic{color:var(--ai-green);background:rgba(var(--ai-green-rgb),.12);border-color:rgba(var(--ai-green-rgb),.32)}
-#chipai:hover .tic,#chipai:focus-visible .tic{background:rgba(var(--ai-green-rgb),.2)}
+#chipai .tic,.lcard.green .tic{color:var(--ai-green);background:rgba(var(--ai-green-rgb),.12);border-color:rgba(var(--ai-green-rgb),.32)}
+#chipai:hover .tic,#chipai:focus-visible .tic,.lcard.green:hover .tic{background:rgba(var(--ai-green-rgb),.2)}
 .aihead b .ic{color:var(--ai-green)}
 .aiempty-ic{color:var(--ai-green);background:rgba(var(--ai-green-rgb),.12);border-color:rgba(var(--ai-green-rgb),.32)}
 /* YouTube tab icon: always red, whatever theme is picked */
@@ -1034,31 +1030,83 @@ html[data-theme="paper"]{--bg:#f8f3ec;--bg-rgb:248,243,236;--panel:#fffdf9;--tex
 .stlbind{display:inline-flex;align-items:center;gap:6px;margin-top:6px}
 .stlkey.cap{border-color:var(--lime);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18)}
 .stlbind .btn{height:30px;font-size:12px;padding:0 12px}
-html.stblur body>*:not(#stlock){filter:blur(22px) saturate(.6);transition:filter .15s}
-/* the fake Google 404 shown by the Classroom lock */
-#stlock{display:none;position:fixed;inset:0;z-index:2147483647;background:#fff;color:#222;font:15px/22px arial,sans-serif;overflow:auto;padding:15px;text-align:left}
-html.stlocked #stlock{display:block}
-html.stlocked body>*:not(#stlock){display:none!important}
-html.stlocked,html.stlocked body{background:#fff!important}
-#stlock .g404{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}
-#stlock .g404logo{display:block;width:150px;height:54px;margin-left:-5px;font:500 42px/54px "Product Sans",Arial,sans-serif;letter-spacing:-1px;user-select:none}
-#stlock p{margin:11px 0 22px;overflow:hidden}
-#stlock ins{color:#777;text-decoration:none}
-#stlock code{font:15px/22px arial,sans-serif}
-#stlock button{display:inline-block;margin-top:2px;padding:8px 16px;border:1px solid #dadce0;border-radius:4px;background:#fff;color:#1a73e8;font:500 14px/20px arial,sans-serif;cursor:pointer}
-#stlock button:hover{background:#f6fafe;border-color:#d2e3fc}
-@media screen and (max-width:772px){#stlock .g404{margin-top:0;max-width:none}}
+html.stblur body>*{filter:blur(22px) saturate(.6);transition:filter .15s}
+
+/* ---------- editable home shortcuts ---------- */
+.lcard.green .rip i{background:radial-gradient(circle,rgba(var(--ai-green-rgb),.40),rgba(var(--ai-green-rgb),.16) 45%,transparent 70%)}
+.lcard.green:hover,.lcard.green:focus-visible{border-color:rgba(var(--ai-green-rgb),.5)}
+.lcard.green:hover .arr{color:var(--ai-green)}
+.lcard.green:before{background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(var(--ai-green-rgb),.16),transparent 60%)}
+.scc-accent{--c:var(--lime);--cr:var(--acc-rgb)}
+.scc-green{--c:var(--ai-green);--cr:var(--ai-green-rgb)}
+.scc-red{--c:#ff7b7b;--cr:255,107,107}
+.scc-blue{--c:#8fc7ff;--cr:120,180,255}
+.scc-orange{--c:#ff9f43;--cr:255,159,67}
+.scc-pink{--c:#ff6fb0;--cr:255,111,176}
+.sccard{width:min(640px,100%);padding:24px}
+.schead{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.schead .scbig{width:44px;height:44px;flex:0 0 auto;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(var(--acc-rgb),.35);background:rgba(var(--acc-rgb),.10);color:var(--lime)}
+.schead h3{margin:0;font-size:20px;letter-spacing:-.03em}
+.schead p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.sclist{display:flex;flex-direction:column;gap:10px;max-height:min(56vh,460px);overflow-y:auto;padding:4px 6px 8px 4px;margin:0 -6px 0 -4px}
+.scrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(var(--ov-rgb),.03);transition:border-color .2s,background .2s}
+.scrow:focus-within,.scrow.open{border-color:rgba(var(--cr),.45);background:rgba(var(--cr),.04)}
+.sctile{position:relative;width:48px;height:48px;display:grid;place-items:center;padding:0;border-radius:14px;border:1px solid rgba(var(--cr),.38);background:rgba(var(--cr),.13);color:var(--c);cursor:pointer;transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s,box-shadow .2s}
+.sctile .ic{width:23px;height:23px}
+.sctile:hover{transform:rotate(-6deg) scale(1.06);background:rgba(var(--cr),.22)}
+.sctile:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.sctile em{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-style:normal}
+.sctile em .ic{width:10px;height:10px}
+.scrow.open .sctile{box-shadow:0 0 0 3px rgba(var(--cr),.2)}
+.scmain{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+.scmain .scw{grid-column:1/-1}
+.scrow input[type=text]{width:100%;box-sizing:border-box;min-width:0;height:36px;border:1px solid var(--line);background:var(--sf);color:var(--text);border-radius:10px;padding:0 11px;font:13px Manrope,system-ui,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s}
+.scrow input[type=text].scname{font-weight:700}
+.scrow input[type=text]:focus{border-color:var(--lime);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.14)}
+.scrow input::placeholder{color:var(--t3)}
+.sca{display:flex;flex-direction:column;gap:4px}
+.sca .iconbtn{width:30px;height:30px;border-radius:9px}
+.sca .iconbtn:disabled{opacity:.3;pointer-events:none}
+.sca .iconbtn.del:hover{color:#ff7b7b;border-color:rgba(255,107,107,.5)}
+.scstyle{grid-column:1/-1;display:none;margin-top:6px;padding-top:12px;border-top:1px dashed var(--line)}
+.scrow.open .scstyle{display:block;animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.scstyle .lbl{margin:0 0 8px;font:11px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.scicons{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-bottom:14px}
+.scico{height:40px;display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:11px;background:transparent;color:var(--muted);cursor:pointer;transition:transform .2s,background .2s,border-color .2s,color .2s}
+.scico .ic{width:19px;height:19px}
+.scico:hover{transform:translateY(-2px);color:var(--text);border-color:rgba(var(--cr),.5)}
+.scico.on{color:var(--c);border-color:var(--c);background:rgba(var(--cr),.14);box-shadow:0 0 0 1px var(--c)}
+.scico:focus-visible,.scsw:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.scswatches{display:flex;flex-wrap:wrap;gap:10px}
+.scsw{position:relative;width:32px;height:32px;padding:0;border-radius:50%;border:2px solid transparent;background:var(--c);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.scsw:hover{transform:scale(1.12)}
+.scsw.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--c)}
+.scsw.on:after{content:"";position:absolute;left:50%;top:50%;width:6px;height:11px;margin:-7px 0 0 -3px;border:solid #0b0e0c;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.scfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.scfoot .l{display:flex;gap:8px;flex-wrap:wrap}
+.scfoot .btn .ic{width:15px;height:15px}
+.scfoot .btn{gap:6px}
+.scempty{padding:26px 6px;text-align:center;font-size:13px;color:var(--t3)}
+@media(max-width:560px){.scmain{grid-template-columns:1fr}.scrow{grid-template-columns:auto minmax(0,1fr)}.sca{flex-direction:row;grid-column:1/-1}}
+
+/* Customise panel docks to the right edge and the page narrows beside it */
+@keyframes dockin{from{opacity:0;transform:translateX(34px)}}
+.lpsc{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 2px;padding:12px 14px;border:1px solid rgba(var(--acc-rgb),.38);border-radius:14px;background:linear-gradient(150deg,rgba(var(--acc-rgb),.16),rgba(var(--acc-rgb),.04))}
+.lpsc b{display:block;font-size:13.5px;letter-spacing:-.01em}
+.lpsc small{display:block;margin-top:3px;font-size:11.5px;line-height:1.4;color:var(--muted)}
+.lpsc .btn{flex:0 0 auto;gap:6px;white-space:nowrap}
+.lpsc .btn .ic{width:15px;height:15px}
+@media(min-width:621px){
+  #landing{transition:padding-right .32s cubic-bezier(.2,.8,.2,1)}
+  #landing.docked{padding-right:384px}
+  .lpop{top:0;bottom:0;right:0;width:384px;max-height:none;border-radius:0;border-width:0 0 0 1px;padding:18px 20px 24px;box-shadow:-24px 0 60px rgba(0,0,0,.32)}
+  .lpop.on{animation:dockin .3s cubic-bezier(.2,.8,.2,1)}
+  .lpencil{transition:right .32s cubic-bezier(.2,.8,.2,1),border-color .25s,color .25s,transform .25s}
+  #landing.docked .lpencil{right:402px}
+}
 </style>
 </head>
 <body>
-<script>try{var _l=/(?:^|; )og_cls_lock=1/.test(document.cookie);if(!_l){var _j=JSON.parse(localStorage.getItem('offgrid.stealth.v1')||'null');_l=!!(_j&&_j.l)}if(_l){document.documentElement.className+=' stlocked';document.title='Error 404 (Not Found)!!1'}}catch(e){}</script>
-<div id="stlock" role="alert"><div class="g404">
-  <span class="g404logo" aria-label="Google"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></span>
-  <p><b>404.</b> <ins>That&rsquo;s an error.</ins></p>
-  <p>The requested URL <code>/classroom/h</code> was not found on this server. <ins>That&rsquo;s all we know.</ins></p>
-  <button id="stlGo" type="button">Go to the Classroom home page</button>
-</div></div>
-
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></symbol>
   <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
@@ -1138,6 +1186,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
   <button class="lpencil" id="lookBtn" type="button" title="Customise this page" aria-label="Customise this page" aria-haspopup="dialog" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
   <div class="lpop" id="lookPop" role="dialog" aria-label="Customise home page">
     <div class="lphead"><b>Customise</b><button class="iconbtn" id="lookClose" type="button" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="lpsc"><div><b>Shortcuts</b><small>Change, add or remove the cards on your home page.</small></div><button class="btn sm" id="lscEdit" type="button"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg>Edit shortcuts</button></div>
     <div id="lookPopBody"></div>
     <button class="btn ghost sm lpmore" id="lookMore" type="button">All appearance settings</button>
   </div>
@@ -1145,7 +1194,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
    <div class="lleft">
     <div class="lgreet rv" style="--i:0"><span class="pd"></span><span id="lgreet">Welcome back</span><i></i><small id="lclock"></small></div>
     <h1 class="rv" style="--i:1">Browse the web<br><span class="grad">off the grid.</span></h1>
-    <p class="lsub rv" style="--i:2">Search anything, watch videos, chat with AI, or jump straight back into your favourites. Everything you need, one tap away.</p>
+    <p class="lsub rv" style="--i:2">Search anything, watch videos, chat with AI, or jump straight into your shortcuts. Everything you need, one tap away.</p>
     <form class="lsearch rv" id="lform" style="--i:3" autocomplete="off">
       <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
       <input id="lq" type="text" spellcheck="false" autocapitalize="off" placeholder="Search the web or type a website…" aria-label="Search the web or type a website">
@@ -1155,18 +1204,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
     <div class="lpower rv" style="--i:14"><button type="button" data-go="https://wtfq.online/" aria-label="Powered by What The Facqkuit"><span class="pd"></span>Powered by <strong>What The Facqkuit</strong></button></div>
    </div>
    <div class="lright">
-    <div class="lgrid">
-      <button class="lcard rv" style="--i:5" id="chipai" type="button"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span><b>AI chat</b><span class="d">Ask questions, get ideas, and get help with homework or writing.</span></button>
-      <button class="lcard red rv" style="--i:6" type="button" data-go="https://www.youtube.com/"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-youtube"/></svg></span><b>YouTube</b><span class="d">Trending videos, music, gaming, news and your favourite channels.</span></button>
-      <button class="lcard blue rv" style="--i:7" type="button" data-go="https://wtfq.online/"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></span><b>What The Facqkuit</b><span class="d">Visit our home on the web and see what is new.</span></button>
-      <button class="lcard blue rv" style="--i:10" type="button" data-go="offgrid://settings"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><b>Settings</b><span class="d">Make it yours: tab look, bookmarks bar and more.</span></button>
-    </div>
-
-    <div class="lcols">
-      <section class="lpanel rv" style="--i:11" aria-label="Favourites"><h3><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Favourites</h3><div class="lfavs" id="lfavs"></div></section>
-      <button class="lcard orange rv" style="--i:12" type="button" data-go="https://offgrid.wtfq.online/games"><svg class="ic arr" aria-hidden="true"><use href="#i-fwd"/></svg><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-console"/></svg></span><b>Games</b><span class="d">Play games right in your browser.</span></button>
-    </div>
-
+    <div class="lgrid" id="lshort"></div>
    </div>
   </div>
 </main>
@@ -1226,22 +1264,17 @@ html.stlocked,html.stlocked body{background:#fff!important}
     <div class="stlcard">
       <h4>Cover</h4>
       <div class="stlrow"><div><b>Classroom disguise</b><small>Shows the Google Classroom icon and the &ldquo;Home - Classroom&rdquo; name on this tab.</small></div><label class="switch"><input type="checkbox" id="stm_disguise" data-mod="disguise" aria-label="Classroom disguise"><i></i></label></div>
-      <div class="stlrow"><div><b>Classroom 404 when you switch tabs</b><small>Leave this tab and it comes back as a Google 404 page.</small></div><label class="switch"><input type="checkbox" id="stm_tab" data-mod="tab" aria-label="Classroom 404 when you switch tabs"><i></i></label></div>
-      <div class="stlrow"><div><b>Classroom 404 when the window loses focus</b><small>Also fires when you click another window while this tab stays visible.</small></div><label class="switch"><input type="checkbox" id="stm_win" data-mod="win" aria-label="Classroom 404 when the window loses focus"><i></i></label></div>
-      <div class="stlrow sub" data-parent="tab,win"><div><b>Keep the 404 after a refresh</b><small>The lock is kept in a cookie, so reloading shows the 404 again. Turn off and a refresh clears it.</small></div><label class="switch"><input type="checkbox" id="stm_sticky" data-mod="sticky" aria-label="Keep the 404 after a refresh"><i></i></label></div>
-      <div class="stlrow"><div><b>Blur when unfocused</b><small>Blurs everything while you look elsewhere. Softer than the 404, and it clears itself when you return.</small></div><label class="switch"><input type="checkbox" id="stm_blur" data-mod="blur" aria-label="Blur when unfocused"><i></i></label></div>
+      <div class="stlrow"><div><b>Blur when unfocused</b><small>Blurs everything while you look elsewhere. It clears itself when you return.</small></div><label class="switch"><input type="checkbox" id="stm_blur" data-mod="blur" aria-label="Blur when unfocused"><i></i></label></div>
     </div>
 
     <div class="stlcard">
       <h4>Interface</h4>
       <div class="stlrow"><div><b>Hide the Stealth button</b><small>Removes it from the bookmarks bar. You can still reach this page by typing <b>offgrid://stealth</b> in the address bar.</small></div><label class="switch"><input type="checkbox" id="stm_hidebtn" data-mod="hidebtn" aria-label="Hide the Stealth button"><i></i></label></div>
-      <div class="stlrow"><div><b>Preview the 404</b><small>Shows the fake Google 404 for four seconds, then puts everything back.</small></div><button class="btn ghost" id="stlPreview" type="button">Preview</button></div>
     </div>
 
     <div class="stlcard">
       <h4>Good to know</h4>
       <ul>
-        <li>If the <b>404</b> is up, press <b>Go to the Classroom home page</b> on it. It clears the lock and sends you to classroom.google.com. Your switches stay as they are, so just reopen Offgrid.</li>
         <li>Any key works for Quick Close: a single key, a combo like <span class="stlkey">Ctrl</span> + <span class="stlkey">Q</span>, or a lone modifier. A key with no modifier is ignored while you are typing in a box.</li>
         <li>Keys pressed inside a website&rsquo;s own frame do not reach Offgrid, so click the address bar or the page margin first.</li>
       </ul>
@@ -1389,10 +1422,18 @@ html.stlocked,html.stlocked body{background:#fff!important}
   <p>OFFGRID&rsquo;s AI runs on <b style="display:inline;margin:0;font-size:inherit">AI Horde</b>, a free network where volunteers share their own GPUs. There are no company servers, so your message waits in line until a volunteer&rsquo;s computer is free. Bigger models and busy hours mean longer waits. Smaller models usually answer much faster.</p>
 </div>
 
+<div class="modal" id="scmodal" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+  <div class="setcard sccard">
+    <div class="schead"><span class="scbig"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></span><div><h3 id="scTitle">Edit shortcuts</h3><p>Click an icon to pick its look. Use a web address like <b>example.com</b>, or <b>offgrid://ai</b> for AI chat. Changes save as you go.</p></div></div>
+    <div class="sclist" id="sclist"></div>
+    <div class="scfoot"><span class="l"><button class="btn ghost sm" id="scAdd" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Add shortcut</button><button class="btn ghost sm" id="scReset" type="button">Reset to default</button></span><button class="btn sm" id="scDone" type="button">Done</button></div>
+  </div>
+</div>
+
 <div class="modal" id="aimodal" role="dialog" aria-modal="true" aria-labelledby="aimTitle">
   <div class="setcard aimcard">
     <div class="sethead"><b id="aimTitle">Choose an AI model</b><button class="iconbtn" id="aimclose" type="button" aria-label="Close" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <p class="aimlead">These are the models that have workers online right now, ranked from best to worst. <b>Auto</b> uses the best one and moves on to the next if it is busy.</p>
+    <p class="aimlead">These are the models that have workers online right now, ranked from best to worst. <b>Auto</b> asks the top three at the same time, and whichever one comes out of the queue first answers.</p>
     <button class="aimauto" id="aimauto" type="button" role="radio" aria-checked="true"></button>
     <input class="aimsearch" id="aimq" type="search" placeholder="Search models" aria-label="Search models" autocomplete="off" spellcheck="false">
     <div class="aimlist" id="aimlist" role="radiogroup" aria-label="Models, best first"></div>
@@ -3332,7 +3373,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
   function aiEmpty() {
     aiMsgs.textContent = '';
     var b = el('div', 'aiempty');
-    b.innerHTML = '<div class="aiempty-ic"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></div><h3>How can I help?</h3><p>Ask a question, paste text to rewrite, or get help with code. OFFGRID uses the best AI model that is online right now. You can change it with the button above.</p>';
+    b.innerHTML = '<div class="aiempty-ic"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></div><h3>How can I help?</h3><p>Ask a question, paste text to rewrite, or get help with code. In Auto, OFFGRID asks the best AI models online at the same time and the fastest one answers. You can pick a model yourself with the button above.</p>';
     aiMsgs.appendChild(b);
   }
 
@@ -3386,6 +3427,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
     if (near) aiMsgs.scrollTop = aiMsgs.scrollHeight;
   }
   function aiSched(m) {
+    if (m.onData) { m.onData(m); return; } // a model racing in the background: the race decides what is shown
     if (m.raf) return;
     m.raf = requestAnimationFrame(function () { m.raf = 0; aiPaint(m); });
   }
@@ -3482,8 +3524,8 @@ html.stlocked,html.stlocked body{background:#fff!important}
     var sink = aiSink(bot);
     var body = { model: m.id, messages: [{ role: 'system', content: AI_SYSTEM }].concat(history), stream: true, temperature: 0.6, max_tokens: withReasoning ? 8192 : 4096 };
     if (withReasoning) body.reasoning_effort = 'medium';
-    ai.ctrl = new AbortController();
-    return aiFetch('chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ai.ctrl.signal }).then(function (r) {
+    var ctrl = bot.ctrl || (ai.ctrl = new AbortController()); // a race entry brings its own controller
+    return aiFetch('chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal }).then(function (r) {
       if (!r.ok) {
         return r.text().then(function (t) { var e = new Error(aiErrText(r.status, t)); e.status = r.status; throw e; });
       }
@@ -3624,19 +3666,64 @@ html.stlocked,html.stlocked body{background:#fff!important}
     return parts.join(' \u00b7 ');
   }
 
+
+  /* ----- Auto: ask the top models at the same time, the first one out of the queue answers -----
+     Every candidate gets its own copy of the request and its own private answer buffer. The first one that sends a word
+     (or starts thinking) has left the queue: it wins, the others are cancelled and its text is shown. */
+  function aiRace(cands, history, bot, master, onStart) {
+    return new Promise(function (resolve, reject) {
+      var winner = null, failed = 0, lastErr = null, entries = [], settled = false;
+      function cancelOthers(except) {
+        entries.forEach(function (e) { if (e !== except) { e.lost = true; try { e.bot.ctrl.abort(); } catch (x) {} } });
+      }
+      function mirror(e) { // winner -> the visible message
+        bot.content = e.bot.content; bot.reasoning = e.bot.reasoning; bot.finish = e.bot.finish;
+        aiSched(bot);
+      }
+      function fail(err) { if (!settled) { settled = true; cancelOthers(null); reject(err); } }
+      cands.forEach(function (m) {
+        var sb = { content: '', reasoning: '', finish: '', qinfo: null, ctrl: new AbortController() };
+        var e = { m: m, bot: sb, lost: false };
+        entries.push(e);
+        function onAbort() { try { sb.ctrl.abort(); } catch (x) {} }
+        if (master.aborted) onAbort(); else master.addEventListener('abort', onAbort);
+        sb.onData = function () {
+          if (e.lost || settled) return;
+          if (!winner && (sb.content || sb.reasoning)) { winner = e; cancelOthers(e); if (onStart) onStart(m); }
+          if (winner === e) mirror(e);
+        };
+        aiStream(m, history, sb).then(function () {
+          master.removeEventListener('abort', onAbort);
+          if (e.lost || settled) return;
+          if (!winner) { winner = e; cancelOthers(e); if (onStart) onStart(m); }
+          if (winner !== e) return;
+          mirror(e); settled = true; resolve(m);
+        }).catch(function (err) {
+          master.removeEventListener('abort', onAbort);
+          if (e.lost || settled) return;
+          if (master.aborted || (err && err.name === 'AbortError')) { var ae = new Error('aborted'); ae.name = 'AbortError'; return fail(ae); }
+          if (err && err.status === 409 && m.id) aiDropModel(m.id);
+          if (winner === e) return fail(err);          // the model that was answering broke off
+          lastErr = err;
+          if (++failed >= entries.length) fail(lastErr || err);
+        });
+      });
+    });
+  }
+
   function aiRun(chat) {
     var myMsgs = ai.msgs, history = aiHistory();
     var bot = aiAddMsg('assistant');
     aiBusy(true);
     var pre = ai.ctrl = new AbortController(); // lets Stop work while the model list is still loading
-    var cands = [], tried = [], i = 0, t0 = Date.now(), tw = t0, label = '', cur = null, sw = null, asked = false, polled = Date.now(), wasWaiting = true;
+    var cands = [], tried = [], i = 0, t0 = Date.now(), tw = t0, label = '', cur = null, sw = null, asked = false, polled = Date.now(), wasWaiting = true, racing = false, raceNames = '';
     function waiting() { return !bot.content && !bot.reasoning; }
     function showQueue() {
       var secs = Math.round((Date.now() - tw) / 1000), q = bot.qinfo || {};
-      var title = !cands.length ? 'Finding the best model\u2026' : (q.status === 'processing' ? 'Starting ' : 'In queue for ') + label;
-      var sub = cands.length ? aiQueueText(bot, cur, secs) : secs + 's';
+      var title = !cands.length ? 'Finding the best model\u2026' : racing ? 'Racing the top ' + cands.length + ' models' : (q.status === 'processing' ? 'Starting ' : 'In queue for ') + label;
+      var sub = cands.length ? (racing ? raceNames + ' \u00b7 first one out of the queue answers \u00b7 ' + secs + 's waited' : aiQueueText(bot, cur, secs)) : secs + 's';
       bot.qT.textContent = title; bot.qSt.textContent = sub;
-      var ew = cands.length ? aiQueueWait(bot, cur) : null;
+      var ew = cands.length && !racing ? aiQueueWait(bot, cur) : null;
       bot.qH.style.display = ew != null && ew > 15 ? '' : 'none';
       if (bot.qEl.style.display === 'none') { bot.qEl.style.display = ''; aiMsgs.scrollTop = aiMsgs.scrollHeight; }
       setAiStat(title + ' \u00b7 ' + sub);
@@ -3652,7 +3739,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
       if (waiting()) {
         wasWaiting = true;
         showQueue();
-        if (cands.length && !asked && Date.now() - tw >= AI_SLOW * 1000) offer();
+        if (cands.length && !racing && !asked && Date.now() - tw >= AI_SLOW * 1000) offer();
         if (Date.now() - polled > AI_POLL) { polled = Date.now(); aiLoadModels(true); } // fresh queue numbers
       } else if (wasWaiting) {
         wasWaiting = false; aiSlowHide(); aiTipHide(); bot.qEl.style.display = 'none';
@@ -3682,6 +3769,13 @@ html.stlocked,html.stlocked body{background:#fff!important}
     aiEnsureModels().then(function () {
       if (pre.signal.aborted) { var ae = new Error('aborted'); ae.name = 'AbortError'; throw ae; }
       cands = aiCandidates();
+      /* Auto (no model picked) with at least two models online: race them. A model you picked yourself keeps the old way, with the faster-model offer. */
+      if (!aiPicked() && cands.length > 1 && cands[0].id) {
+        racing = true; tw = Date.now();
+        raceNames = cands.map(function (c) { return c.label; }).join(', ');
+        cands.forEach(function (c) { tried.push(c.id); });
+        return aiRace(cands, history, bot, pre.signal, function (w) { label = w.label; cur = w; });
+      }
       return attempt();
     }).then(function (m) {
       bot.done = true;
@@ -3735,9 +3829,9 @@ html.stlocked,html.stlocked body{background:#fff!important}
     // the Auto card: says which models it would use right now
     auto.textContent = '';
     var rk = el('span', 'aimrk'); rk.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>';
-    var body = el('span', 'aimbody'); body.appendChild(el('b', null, 'Auto · best available'));
+    var body = el('span', 'aimbody'); body.appendChild(el('b', null, 'Auto · fastest of the best'));
     var top = ai.models.slice(0, AI_TRY).map(function (m) { return m.label; });
-    body.appendChild(el('small', null, top.length ? 'Right now: ' + top.join(' → ') + (ai.models.length > AI_TRY ? ' …' : '') : 'Uses the best model that is online, and the next one if it is busy.'));
+    body.appendChild(el('small', null, top.length ? 'Right now: ' + top.join(' → ') + (ai.models.length > AI_TRY ? ' …' : '') : 'Asks the best three models at once and uses whichever answers first.'));
     var ck = el('span', 'aimchk'); ck.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>';
     auto.appendChild(rk); auto.appendChild(body); auto.appendChild(ck);
     auto.classList.toggle('sel', !p); auto.setAttribute('aria-checked', p ? 'false' : 'true');
@@ -3777,7 +3871,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
   $('aimodelbtn').addEventListener('click', aiModalOpen);
   $('aimclose').addEventListener('click', aiModalClose);
   $('aimodal').addEventListener('click', function (e) { if (e.target === $('aimodal')) aiModalClose(); });
-  $('aimauto').addEventListener('click', function () { aiSetPick('auto'); aiModalClose(); toast('Auto: best available model'); });
+  $('aimauto').addEventListener('click', function () { aiSetPick('auto'); aiModalClose(); toast('Auto: the fastest of the top models answers'); });
   $('aimrefresh').addEventListener('click', function () { aiLoadModels(true); });
   $('aimq').addEventListener('input', aiModalDraw);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('aimodal').classList.contains('on')) aiModalClose(); });
@@ -4043,7 +4137,6 @@ html.stlocked,html.stlocked body{background:#fff!important}
 
   chatsLoad();
   aiShowChat(aiCurrent());
-  $('chipai').addEventListener('click', openAiTab);
   $('aiclear').addEventListener('click', aiNewChat);
   $('aihistbtn').addEventListener('click', function () { aiHistToggle(!aiPanel.classList.contains('hist')); });
   aiSendBtn.addEventListener('click', aiSend);
@@ -4207,7 +4300,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
   var HOME_TOGGLES = [
     ['showGreet', 'Greeting & clock', 'The welcome pill at the top.'],
     ['showHead', 'Heading & tagline', 'The big title and the line under it.'],
-    ['showShort', 'Shortcuts', 'AI chat, YouTube, Games, Settings and your favourites.'],
+    ['showShort', 'Shortcuts', 'The shortcut cards. Use Edit shortcuts above to change them.'],
     ['showPower', 'Powered-by badge', 'The small badge under the search bar.'],
     ['showBg', 'Background effects', 'Glowing blobs, the grid and floating sparks.']
   ];
@@ -4299,13 +4392,14 @@ html.stlocked,html.stlocked body{background:#fff!important}
   function lookPopToggle(on) {
     if (on === undefined) on = !lookPop.classList.contains('on');
     lookPop.classList.toggle('on', on);
+    $('landing').classList.toggle('docked', !!on); // the panel sits at the side and the page makes room instead of sitting under it
     lookBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
   lookBtn.addEventListener('click', function () { lookPopToggle(); });
   $('lookClose').addEventListener('click', function () { lookPopToggle(false); lookBtn.focus(); });
   $('lookMore').addEventListener('click', function () { lookPopToggle(false); openSettings('appearance'); });
   document.addEventListener('mousedown', function (e) {
-    if (lookPop.classList.contains('on') && !lookPop.contains(e.target) && !lookBtn.contains(e.target)) lookPopToggle(false);
+    if (lookPop.classList.contains('on') && !lookPop.contains(e.target) && !lookBtn.contains(e.target) && !(e.target.closest && e.target.closest('.modal'))) lookPopToggle(false);
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && lookPop.classList.contains('on')) { lookPopToggle(false); lookBtn.focus(); }
@@ -5539,6 +5633,158 @@ html.stlocked,html.stlocked body{background:#fff!important}
   });
 
   /* ---------- new tab page ---------- */
+
+  /* ---------- home shortcuts: customise, remove and add ---------- */
+  var SC_KEY = 'offgrid.shortcuts.v1';
+  var SC_ICONS = { chat: 'AI chat', youtube: 'Video', globe: 'Globe', sliders: 'Settings', console: 'Games', star: 'Star', search: 'Search', home: 'Home', file: 'File', download: 'Download', palette: 'Palette', play: 'Play', history: 'History', eye: 'Eye', lock: 'Lock', type: 'Text' };
+  var SC_COLORS = { accent: 'Accent', green: 'Green', red: 'Red', blue: 'Blue', orange: 'Orange', pink: 'Pink' };
+  var SC_DEFAULT = [
+    { name: 'AI chat', desc: 'Ask questions, get ideas, and get help with homework or writing.', url: 'offgrid://ai', icon: 'chat', color: 'green' },
+    { name: 'YouTube', desc: 'Trending videos, music, gaming, news and your favourite channels.', url: 'https://www.youtube.com/', icon: 'youtube', color: 'red' },
+    { name: 'What The Facqkuit', desc: 'Visit our home on the web and see what is new.', url: 'https://wtfq.online/', icon: 'globe', color: 'blue' },
+    { name: 'Settings', desc: 'Make it yours: tab look, bookmarks bar and more.', url: 'offgrid://settings', icon: 'sliders', color: 'blue' },
+    { name: 'Games', desc: 'Play games right in your browser.', url: 'https://offgrid.wtfq.online/games', icon: 'console', color: 'orange' }
+  ];
+  var scList = null, scFirst = true;
+  function scClean(x) {
+    if (!x || typeof x !== 'object') return null;
+    var name = String(x.name == null ? '' : x.name).slice(0, 40), url = String(x.url == null ? '' : x.url).trim().slice(0, 500);
+    if (!url) return null;
+    return { name: name || url.replace(/^https?:\/\//i, '').replace(/\/.*$/, ''), desc: String(x.desc == null ? '' : x.desc).slice(0, 120), url: url,
+      icon: SC_ICONS.hasOwnProperty(x.icon) ? x.icon : 'globe', color: SC_COLORS.hasOwnProperty(x.color) ? x.color : 'accent' };
+  }
+  function scLoad() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(SC_KEY) || 'null'); } catch (e) {}
+    if (Array.isArray(raw)) scList = raw.map(scClean).filter(Boolean).slice(0, 12);
+    else scList = SC_DEFAULT.map(function (x) { return scClean(x); });
+  }
+  function scSave() { try { localStorage.setItem(SC_KEY, JSON.stringify(scList)); } catch (e) {} }
+  function scNormUrl(u) {
+    u = String(u || '').trim();
+    if (/^[a-z][a-z0-9+.-]*:\/\//i.test(u) || /\s/.test(u)) return u;
+    if (/^[\w-]+(\.[\w-]+)+(:\d+)?([\/?#].*)?$/.test(u)) return 'https://' + u;
+    return u;
+  }
+  function scOpen(u) { if (/^offgrid:\/\/ai\/?$/i.test(u)) openAiTab(); else go(u); }
+  function renderShortcuts() {
+    var box = $('lshort'); if (!box) return;
+    if (!scList) scLoad();
+    box.textContent = '';
+    scList.forEach(function (c, i) {
+      var b = el('button', 'lcard' + (c.color !== 'accent' ? ' ' + c.color : '') + (scFirst ? ' rv' : ''));
+      b.type = 'button'; b.style.setProperty('--i', String(5 + i)); b.title = c.name;
+      var arr = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); arr.setAttribute('class', 'ic arr'); arr.setAttribute('aria-hidden', 'true');
+      var u1 = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u1.setAttribute('href', '#i-fwd'); arr.appendChild(u1); b.appendChild(arr);
+      var tic = el('span', 'tic'), ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ic.setAttribute('class', 'ic'); ic.setAttribute('aria-hidden', 'true');
+      var u2 = document.createElementNS('http://www.w3.org/2000/svg', 'use'); u2.setAttribute('href', '#i-' + c.icon); ic.appendChild(u2); tic.appendChild(ic); b.appendChild(tic);
+      b.appendChild(el('b', null, c.name));
+      if (c.desc) b.appendChild(el('span', 'd', c.desc));
+      b.addEventListener('click', function () { scOpen(c.url); });
+      box.appendChild(b);
+    });
+    scFirst = false;
+  }
+  var SC_OPEN = -1;
+  function scSvg(icon, cls) {
+    var ns = 'http://www.w3.org/2000/svg', v = document.createElementNS(ns, 'svg'), u = document.createElementNS(ns, 'use');
+    v.setAttribute('class', cls || 'ic'); v.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '#i-' + icon); v.appendChild(u); return v;
+  }
+  function scDrawEditor(focusIdx, focusField) {
+    var list = $('sclist'); list.textContent = '';
+    if (!scList.length) list.appendChild(el('div', 'scempty', 'No shortcuts yet. Press “Add shortcut” to make one.'));
+    scList.forEach(function (c, i) {
+      var row = el('div', 'scrow scc-' + c.color + (SC_OPEN === i ? ' open' : ''));
+      // the tile: shows the icon and colour you chose, and opens the picker
+      var tile = el('button', 'sctile'); tile.type = 'button'; tile.title = 'Change icon and colour'; tile.setAttribute('aria-label', 'Change icon and colour'); tile.setAttribute('aria-expanded', SC_OPEN === i ? 'true' : 'false');
+      var tileIc = scSvg(c.icon); tile.appendChild(tileIc);
+      var em = el('em'); em.appendChild(scSvg('edit')); tile.appendChild(em);
+      row.appendChild(tile);
+      var main = el('div', 'scmain');
+      function inp(key, ph, cls, max) {
+        var x = el('input', cls || ''); x.type = 'text'; x.value = c[key] || ''; x.placeholder = ph; x.maxLength = max; x.spellcheck = false; x.setAttribute('aria-label', ph);
+        x.addEventListener('input', function () { c[key] = x.value; });
+        x.addEventListener('change', function () { if (key === 'url') { c.url = scNormUrl(x.value); x.value = c.url; } scCommit(false); });
+        x.addEventListener('blur', function () { scCommit(false); });
+        return x;
+      }
+      var nm = inp('name', 'Name', 'scname', 40);
+      main.appendChild(nm); main.appendChild(inp('url', 'Address, e.g. example.com', '', 500)); main.appendChild(inp('desc', 'Short description (optional)', 'scw', 120));
+      row.appendChild(main);
+      var act = el('div', 'sca');
+      function ib(icon, title, fn, dis, cls) {
+        var b = el('button', 'iconbtn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.title = title; b.setAttribute('aria-label', title); b.disabled = !!dis;
+        b.appendChild(scSvg(icon)); b.addEventListener('click', fn); return b;
+      }
+      act.appendChild(ib('up', 'Move up', function () { var t = scList[i - 1]; scList[i - 1] = scList[i]; scList[i] = t; if (SC_OPEN === i) SC_OPEN = i - 1; else if (SC_OPEN === i - 1) SC_OPEN = i; scCommit(true); }, i === 0));
+      act.appendChild(ib('down', 'Move down', function () { var t = scList[i + 1]; scList[i + 1] = scList[i]; scList[i] = t; if (SC_OPEN === i) SC_OPEN = i + 1; else if (SC_OPEN === i + 1) SC_OPEN = i; scCommit(true); }, i === scList.length - 1));
+      act.appendChild(ib('trash', 'Remove', function () { scList.splice(i, 1); SC_OPEN = -1; scCommit(true); }, false, 'del'));
+      row.appendChild(act);
+      // the picker: real icons and real colours
+      var st = el('div', 'scstyle');
+      st.appendChild(el('div', 'lbl', 'Icon'));
+      var icons = el('div', 'scicons'), icoBtns = {};
+      Object.keys(SC_ICONS).forEach(function (k) {
+        var b = el('button', 'scico' + (c.icon === k ? ' on' : '')); b.type = 'button'; b.title = SC_ICONS[k]; b.setAttribute('aria-label', SC_ICONS[k]); b.setAttribute('aria-pressed', c.icon === k ? 'true' : 'false');
+        b.appendChild(scSvg(k)); icoBtns[k] = b;
+        b.addEventListener('click', function () {
+          c.icon = k;
+          Object.keys(icoBtns).forEach(function (q) { var on = q === k; icoBtns[q].classList.toggle('on', on); icoBtns[q].setAttribute('aria-pressed', on ? 'true' : 'false'); });
+          var n = scSvg(k); tile.replaceChild(n, tile.firstChild); scCommit(false);
+        });
+        icons.appendChild(b);
+      });
+      st.appendChild(icons);
+      st.appendChild(el('div', 'lbl', 'Colour'));
+      var sw = el('div', 'scswatches'), swBtns = {};
+      Object.keys(SC_COLORS).forEach(function (k) {
+        var b = el('button', 'scsw scc-' + k + (c.color === k ? ' on' : '')); b.type = 'button'; b.title = SC_COLORS[k]; b.setAttribute('aria-label', SC_COLORS[k]); b.setAttribute('aria-pressed', c.color === k ? 'true' : 'false');
+        swBtns[k] = b;
+        b.addEventListener('click', function () {
+          c.color = k;
+          row.className = row.className.replace(/\bscc-\w+/, 'scc-' + k);
+          Object.keys(swBtns).forEach(function (q) { var on = q === k; swBtns[q].classList.toggle('on', on); swBtns[q].setAttribute('aria-pressed', on ? 'true' : 'false'); });
+          scCommit(false);
+        });
+        sw.appendChild(b);
+      });
+      st.appendChild(sw);
+      row.appendChild(st);
+      tile.addEventListener('click', function () {
+        var was = row.classList.contains('open');
+        Array.prototype.forEach.call(list.querySelectorAll('.scrow.open'), function (r) { r.classList.remove('open'); var t = r.querySelector('.sctile'); if (t) t.setAttribute('aria-expanded', 'false'); });
+        row.classList.toggle('open', !was); tile.setAttribute('aria-expanded', was ? 'false' : 'true'); SC_OPEN = was ? -1 : i;
+      });
+      list.appendChild(row);
+      if (focusIdx === i && focusField) { setTimeout(function () { try { nm.focus(); nm.select(); } catch (e) {} }, 20); }
+    });
+  }
+  function scCommit(redraw) {
+    // keep only rows that have an address, but never drop the row you are typing in
+    var keep = scList.map(function (c) { return { name: c.name, desc: c.desc, url: c.url, icon: c.icon, color: c.color }; });
+    var clean = keep.map(scClean).filter(Boolean);
+    try { localStorage.setItem(SC_KEY, JSON.stringify(clean)); } catch (e) {}
+    var shown = scList; scList = clean; renderShortcuts(); scList = shown;
+    if (redraw) scDrawEditor();
+  }
+  function scEditOpen() { if (!scList) scLoad(); SC_OPEN = -1; $('scmodal').classList.add('on'); scDrawEditor(); }
+  function scEditClose() {
+    scList = (scList || []).map(scClean).filter(Boolean); scSave(); renderShortcuts();
+    $('scmodal').classList.remove('on'); try { $('lscEdit').focus(); } catch (e) {}
+  }
+  $('lscEdit').addEventListener('click', scEditOpen);
+  $('scDone').addEventListener('click', scEditClose);
+  $('scmodal').addEventListener('click', function (e) { if (e.target === $('scmodal')) scEditClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('scmodal').classList.contains('on')) scEditClose(); });
+  $('scAdd').addEventListener('click', function () {
+    if (scList.length >= 12) { toast('You can have up to 12 shortcuts'); return; }
+    scList.push({ name: 'New shortcut', desc: '', url: '', icon: 'globe', color: 'accent' });
+    SC_OPEN = scList.length - 1; // a new one opens its icon and colour picker straight away
+    scDrawEditor(scList.length - 1, true);
+    var l = $('sclist'); l.scrollTop = l.scrollHeight;
+  });
+  $('scReset').addEventListener('click', function () { SC_OPEN = -1; scList = SC_DEFAULT.map(function (x) { return scClean(x); }); scCommit(true); toast('Shortcuts reset'); });
+  scLoad(); renderShortcuts();
   function lAgo(ts) {
     var m = Math.max(0, Math.round((Date.now() - ts) / 60000));
     if (m < 1) return 'now';
@@ -5559,9 +5805,8 @@ html.stlocked,html.stlocked body{background:#fff!important}
   }
   function renderLanding() {
     var favs = $('lfavs');
-    if (!favs) return;
     lTick();
-    favs.textContent = '';
+    if (!favs) return; // the home page no longer has a Favourites panel
     if (!bms.length) favs.appendChild(el('div', 'lempty', 'Star a page with the ☆ button and it will show up here.'));
     bms.slice(0, 8).forEach(function (b) {
       var name = b.title || hostOf(b.url);
@@ -5696,7 +5941,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
 
   var TOUR_STEPS = [
     { id: 'welcome', tag: 'Welcome \u00b7 about a minute', title: 'Ready to go off the grid?',
-      text: 'This is the fun part. Finish <b>2 quick missions</b> and you unlock:<ul><li>A one-click <b>disguise</b> for your tab</li><li>A live, anonymous way into blocked sites</li><li><b>Stealth Modules</b>: switches for a quick-close key, a Google 404 cover and more</li><li>The shortcuts most people never find</li></ul><p>Once you hit start, you are in until the end.</p>',
+      text: 'This is the fun part. Finish <b>2 quick missions</b> and you unlock:<ul><li>A one-click <b>disguise</b> for your tab</li><li>A live, anonymous way into blocked sites</li><li><b>Stealth Modules</b>: switches for a quick-close key, a blur cover and more</li><li>The shortcuts most people never find</li></ul><p>Once you hit start, you are in until the end.</p>',
       next: "Let's go", skip: 'Maybe later' },
     { id: 'disguise', gate: true, click: true, tag: 'Mission 1 of 2', target: function () { return $('home'); }, title: 'Disguise your tab',
       text: 'Teacher walking by? One click turns this tab into <b>Google Classroom</b>: the icon and the name both change. <b>Click the glowing logo</b> to do it. Right-click it any time to pick your own tab name.',
@@ -5718,17 +5963,17 @@ html.stlocked,html.stlocked body{background:#fff!important}
           note: ok ? 'It is running live, like a normal tab.' : up ? 'wtfq.online did not load.' : 'Loading wtfq.online\u2026' };
       } },
     { id: 'tabs', tag: 'Power move', target: function () { return $('tabbar'); }, title: 'Tabs',
-      text: 'Open as many tabs as you like and <b>drag</b> them to reorder. Hold <b>Ctrl</b> (or Cmd) while clicking a favourite or bookmark to open it in a new tab. Your tabs can be restored next time.' },
+      text: 'Open as many tabs as you like and <b>drag</b> them to reorder. Hold <b>Ctrl</b> (or Cmd) while clicking a bookmark to open it in a new tab. Your tabs can be restored next time.' },
     { id: 'fullscreen', tag: 'Power move', target: function () { return $('menubtn'); }, title: 'The menu',
       text: 'The <b>three lines</b> open the menu: new tab, reopen a closed tab, bookmarks, history, copy link and <b>Full screen</b>. Full screen slides the top and bottom bars away. Move your mouse to the very top edge to bring back an <b>arrow</b> that takes you out again, or press <b>Esc</b>.' },
     { id: 'bookmarks', tag: 'Power move', target: function () { return $('starbtn'); }, title: 'Bookmarks',
-      text: 'Star a page to keep it. Bookmarks appear in the bar under the address bar and as <b>Favourites</b> on the home page. Right-click one to rename or edit it.' },
+      text: 'Star a page to keep it. Bookmarks appear in the bar under the address bar. Right-click one to rename or edit it.' },
     { id: 'stealth', tag: 'Power move', target: function () { return $('bmstealth'); }, title: 'Stealth Modules',
-      text: 'The <b>Stealth</b> button at the far right of the bookmarks bar opens <b>Stealth Modules</b>: a page of switches. Turn on <b>Quick Close</b> to shut the tab with one key (<b>Alt</b> by default, and you can rebind it), the <b>Classroom disguise</b>, or the <b>Google 404</b> that covers the tab when you look away. Every switch is remembered.' },
+      text: 'The <b>Stealth</b> button at the far right of the bookmarks bar opens <b>Stealth Modules</b>: a page of switches. Turn on <b>Quick Close</b> to shut the tab with one key (<b>Alt</b> by default, and you can rebind it), the <b>Classroom disguise</b>, or the <b>blur</b> that hides the tab when you look away. Every switch is remembered.' },
     { id: 'finale', finale: true, tag: 'Mission complete', title: 'You are officially off the grid',
       text: function () {
         var row = function (label, on, off) { return '<li' + (on ? '' : ' class="off"') + '>' + (on ? label : label + ' (' + off + ')') + '</li>'; };
-        return 'Here is what you unlocked:<ul>' + row('Tab disguise', tourFlags.disguise, 'skipped') + row('Browse mode', tourFlags.site, 'skipped') + row('Stealth Modules', true, '') + '</ul><p>Search for something or open a favourite to start. Happy browsing!</p>';
+        return 'Here is what you unlocked:<ul>' + row('Tab disguise', tourFlags.disguise, 'skipped') + row('Browse mode', tourFlags.site, 'skipped') + row('Stealth Modules', true, '') + '</ul><p>Search for something or open a shortcut to start. Happy browsing!</p>';
       }, next: 'Start browsing' }
   ];
 
@@ -5874,7 +6119,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
   }
   /* wait for the unlock / restore dialogs to be answered before the tour appears */
   function tourMaybe() {
-    if (tourSeen() || tourOn || stlLocked()) return;
+    if (tourSeen() || tourOn) return;
     if (document.querySelector('.modal.on')) { setTimeout(tourMaybe, 900); return; }
     setTimeout(function () { if (document.querySelector('.modal.on')) tourMaybe(); else tourStart(false); }, 500);
   }
@@ -6036,16 +6281,14 @@ html.stlocked,html.stlocked body{background:#fff!important}
 
   /* ---------- Stealth Modules: offgrid://stealth ----------
      Every feature is its own switch. Each switch is saved as a cookie (og_m_<id>=1 or 0) with a copy in localStorage as a back-up.
-     The Quick Close key is saved as og_bind. The 404 lock itself (og_cls_lock) is what makes a refresh show the 404 again. */
-  var STL_LS = 'offgrid.stealth.v1', STL_TITLE = 'Error 404 (Not Found)!!1', STL_HOME = 'https://classroom.google.com/';
-  var STL_BLANK = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 fill=%22%23fff%22/%3E%3C/svg%3E';
+     The Quick Close key is saved as og_bind. */
+  var STL_LS = 'offgrid.stealth.v1', STL_HOME = 'https://classroom.google.com/';
   var STL_MODS = [
     { id: 'close', def: false }, { id: 'dbl', def: false, parent: ['close'] }, { id: 'decoy', def: true, parent: ['close'] }, { id: 'wipe', def: false, parent: ['close'] },
-    { id: 'disguise', def: false }, { id: 'tab', def: false }, { id: 'win', def: false },
-    { id: 'sticky', def: true, parent: ['tab', 'win'] }, { id: 'blur', def: false }, { id: 'hidebtn', def: false }
+    { id: 'disguise', def: false }, { id: 'blur', def: false }, { id: 'hidebtn', def: false }
   ];
   var STL_DEF_BIND = { t: 'solo', key: 'Alt', label: 'Alt' };
-  var stlOldIcon = null, stlMem = false, stlReady = false, stlLastClose = 0, stlPrevT = 0;
+  var stlReady = false, stlLastClose = 0, stlPrevT = 0;
   var stlSolo = false, stlCapturing = false, stlCapMod = '', stlCapMulti = false;
 
   function stlRoute(u) { return /^offgrid:\/\/stealth\/?$/i.test(u || ''); }
@@ -6070,15 +6313,6 @@ html.stlocked,html.stlocked body{background:#fff!important}
     stlCookieSet('og_m_' + id, on ? '1' : '0');
     var j = stlStore(); if (!j.m || typeof j.m !== 'object') j.m = {}; j.m[id] = !!on; stlSave(j);
   }
-  /* the lock state: cookie + localStorage, so a refresh brings the 404 back */
-  function stlLockGet() {
-    try { if (/(?:^|; )og_cls_lock=1/.test(document.cookie)) return true; } catch (e) {}
-    return !!stlStore().l;
-  }
-  function stlLockSet(on) {
-    try { document.cookie = 'og_cls_lock=' + (on ? '1; max-age=31536000' : '0; max-age=0') + '; path=/; SameSite=Lax'; } catch (e) {}
-    var j = stlStore(); if (on) j.l = 1; else delete j.l; stlSave(j);
-  }
   /* the Quick Close key */
   function stlBindGet() {
     var raw = stlCookieGet('og_bind'), b = null;
@@ -6102,47 +6336,16 @@ html.stlocked,html.stlocked body{background:#fff!important}
       var j = stlStore();
       if (j.mig) return;
       var old = /(?:^|; )og_stealth=1/.test(document.cookie) || j.s;
-      if (old) { stlModSet('close', true); stlModSet('tab', true); stlModSet('win', true); }
+      if (old) stlModSet('close', true);
       j = stlStore(); j.mig = 1; delete j.s; stlSave(j);
       if (old) stlCookieSet('og_stealth', null);
     } catch (e) {}
   })();
 
-  /* ---- the Google 404 cover ---- */
-  function stlLocked() { return document.documentElement.classList.contains('stlocked'); }
-  function stlPaint() { // while locked the tab looks like a plain Google 404: its title, and a blank icon
-    if (document.title !== STL_TITLE) document.title = STL_TITLE;
-    Array.prototype.forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (o) {
-      var h = o.getAttribute('href');
-      if (h !== STL_BLANK) { if (stlOldIcon === null) stlOldIcon = h; o.setAttribute('href', STL_BLANK); }
-    });
-  }
-  function stlLockOn(on) {
-    document.documentElement.classList.toggle('stlocked', on);
-    if (on) { stlPaint(); return; }
-    applyTitle();
-    if (stlOldIcon !== null) {
-      Array.prototype.forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (o) { if (o.getAttribute('href') === STL_BLANK) o.setAttribute('href', stlOldIcon); });
-      stlOldIcon = null;
-    }
-  }
-  try {
-    new MutationObserver(function () { if (stlLocked()) stlPaint(); })
-      .observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href'] });
-  } catch (e) {}
-  function stlLockNow() {
-    if (stlMem || stlLocked()) return;
-    stlMem = true;
-    if (stlMod('sticky')) stlLockSet(true);
-    stlLockOn(true);
-  }
-  function stlUnlock() { stlMem = false; stlLockSet(false); stlLockOn(false); }
-  function stlSync() { // cookie says locked (e.g. another tab) or this tab holds the lock in memory
-    var l = stlMem || stlLockGet();
-    if (l !== stlLocked()) stlLockOn(l);
-    stlBlurOn(false);
-  }
+  /* the old Classroom 404 lock is gone: clear anything it left behind so no tab stays stuck */
+  (function () { try { document.cookie = 'og_cls_lock=0; max-age=0; path=/; SameSite=Lax'; var j = stlStore(); if (j.l) { delete j.l; stlSave(j); } } catch (e) {} })();
   function stlBlurOn(on) { document.documentElement.classList.toggle('stblur', !!on && stlMod('blur')); }
+  function stlSync() { stlBlurOn(false); }
 
   /* ---- leaving ---- */
   function stlWipe() {
@@ -6161,7 +6364,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
     }, 300);
   }
   function stlQuickClose() {
-    if (!stlMod('close') || stlLocked()) return;
+    if (!stlMod('close')) return;
     if (stlMod('dbl')) {
       var now = Date.now();
       if (now - stlLastClose > 700) { stlLastClose = now; toast('Press ' + stlBindGet().label + ' again to close'); return; }
@@ -6223,19 +6426,16 @@ html.stlocked,html.stlocked body{background:#fff!important}
 
   /* ---- when you look away ---- */
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { if (stlMod('tab') || stlMod('win')) stlLockNow(); stlBlurOn(true); }
-    else stlSync();
+    if (document.hidden) stlBlurOn(true); else stlSync();
   });
   window.addEventListener('blur', function () {
     setTimeout(function () { // focus moving into a page frame is not leaving
       if (document.hasFocus()) return;
-      if (stlMod('win')) stlLockNow();
       stlBlurOn(true);
     }, 80);
   });
   window.addEventListener('focus', stlSync);
   window.addEventListener('pageshow', stlSync);
-  window.addEventListener('storage', stlSync);
 
   /* ---- the Classroom disguise switch follows Settings and the logo click ---- */
   function stlDisguiseOn() { return settings.fav === 'classroom'; }
@@ -6303,13 +6503,7 @@ html.stlocked,html.stlocked body{background:#fff!important}
   $('stlBindReset').addEventListener('click', function () {
     stlCapturing = false; stlBindSet(null); stlUiRender(); toast('Quick Close key reset to Alt');
   });
-  $('stlPreview').addEventListener('click', function () {
-    if (stlLocked()) return;
-    stlLockOn(true);
-    setTimeout(function () { if (!stlMem && !stlLockGet()) stlLockOn(false); }, 4000);
-  });
   $('bmstealth').addEventListener('click', function () { openToolTab('offgrid://stealth', stlRoute); });
-  $('stlGo').addEventListener('click', function () { stlUnlock(); stlLeave(true); });
 
   stlReady = true;
   if (stlModDef('disguise')) { // a saved choice wins, so the disguise comes back with the cookie
@@ -6317,7 +6511,6 @@ html.stlocked,html.stlocked body{background:#fff!important}
     if (stlSaved === '1' && settings.fav !== 'classroom') { settings.fav = 'classroom'; settings.name = clsName(); settingsSave(); applyTab(); renderSettings(); }
     else if (stlSaved === '0' && settings.fav === 'classroom') { settings.fav = 'default'; settings.name = 'default'; settingsSave(); applyTab(); renderSettings(); }
   }
-  if (stlLockGet()) stlLockOn(true);
   stlDisguiseSync();
   stlRender();
 
