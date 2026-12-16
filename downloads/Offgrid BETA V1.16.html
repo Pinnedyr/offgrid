@@ -3,7 +3,7 @@
 <head>
 <script>
 /* ===== OFFGRID version config (edit these two for each release) ===== */
-window.OFFGRID = { release: 'BETA', version: 'V1.15' };
+window.OFFGRID = { release: 'BETA', version: 'V1.16' };
 (function () {
   var o = window.OFFGRID;
   try { console.log('%cOFFGRID%c ' + o.release + ' ' + o.version, 'background:#c8ff5f;color:#11170d;font-weight:800;padding:2px 6px;border-radius:4px', 'color:#7ef0c0'); } catch (e) {}
@@ -1871,7 +1871,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
 
   /* ---------- URL handling ---------- */
   function normalize(input) {
-    var s = (input || '').trim();
+    var s = unwrapUrl((input || '').trim());
     if (!s) return null;
     if (/^https?:\/\//i.test(s)) return s;
     if (/^offgrid:\/\/ai\/?$/i.test(s)) return 'offgrid://ai';
@@ -1885,6 +1885,29 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     if (!/\s/.test(s) && /^[^\s/]+\.[^\s/.]{2,}(:\d+)?([/?#].*)?$/.test(s)) return 'https://' + s;
     if (/^localhost(:\d+)?/i.test(s)) return null;
     return srchUrl(s);
+  }
+
+  /* An address that is really a link to the worker  (https://<worker>/?url=https%3A%2F%2Fwww.example.com , or the sloppy forms
+     ?url=example.com / ?url=https://example.com/a?x=1&y=2 )  is turned back into the real address (https://www.example.com).
+     It runs BEFORE anything reaches the address bar, history or the tab, so the worker address is never shown, not even for a moment.
+     The page is still LOADED through the worker (show() wraps it with proxied()). */
+  function unwrapUrl(u) {
+    if (typeof u !== 'string') return u;
+    var s = u.trim(), n = 0, pre = WORKER + '/?', m, v, cut;
+    while (n++ < 4 && s.toLowerCase().indexOf(pre.toLowerCase()) === 0) {
+      m = /(?:^|&)url=/.exec(s.slice(pre.length));
+      if (!m) break;
+      v = s.slice(pre.length + m.index + m[0].length);
+      cut = v.search(/&(?:lite|v|ref|nc)=/);
+      if (cut >= 0) v = v.slice(0, cut);
+      try { v = decodeURIComponent(v); } catch (e) {}
+      v = v.trim();
+      if (!v) break;
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(v) || /^[^\s\/]+\.[^\s\/]+:\d+/.test(v)) v = (v.indexOf('//') === 0 ? 'https:' : 'https://') + v.replace(/^\/+/, '');
+      if (!/^https?:\/\/[^\s\/?#]+/i.test(v)) break;
+      s = v;
+    }
+    return s;
   }
 
   function credFetch(url, init) { return fetch(url, init || {}); }
@@ -2222,6 +2245,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
   /* show a tab's current content without reloading pages that are still alive */
   function reveal() {
     var t = T, url = t.hist[t.idx];
+    if (typeof url === 'string' && unwrapUrl(url) !== url) url = t.hist[t.idx] = unwrapUrl(url);
     openFx();
     syncAi();
     updateNav();
@@ -2252,6 +2276,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
 
   function show(url) {
     var t = T;
+    if (typeof url === 'string' && unwrapUrl(url) !== url) { var wasUrl = url; url = unwrapUrl(url); if (t && t.hist && t.hist[t.idx] === wasUrl) t.hist[t.idx] = url; }
     openFx();
     viewer.classList.remove('msg');
     addr.value = url;
@@ -2642,13 +2667,14 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     if (!d || typeof d !== 'object') return;
     var t = tabOfWindow(e.source);
     if (!t) return;
-    if (d.offgrid === 'nav') { if (t === T && t.frameActive && typeof d.url === 'string' && /^https?:\/\//i.test(d.url)) go(d.url); return; }
+    if (d.offgrid === 'nav') { if (t === T && t.frameActive && typeof d.url === 'string' && /^https?:\/\//i.test(d.url)) go(unwrapUrl(d.url)); return; }
     if (d.offgrid === 'store') {
       if (settings.cookies !== false && t.siteKey && d.s === t.siteKey && d.c && typeof d.c === 'object' && d.l && typeof d.l === 'object') siteSet(t.siteKey, d.c, d.l, t.docAt);
       return;
     }
         if (d.offgrid === 'post') { if (t === T && t.frameActive && typeof d.url === 'string') goPost(d); return; }
     if (d.offgrid !== 1 || typeof d.url !== 'string' || !t.frameActive) return;
+    d.url = unwrapUrl(d.url);
     t.lastAlive = Date.now(); t.firstSeen = true;
     if (typeof d.icon === 'string' && d.icon.indexOf(WORKER + '/?url=') === 0 && t.icon !== d.icon) { t.icon = d.icon; renderTabs(); }
     if (d.pong || !/^https?:\/\//i.test(d.url)) return;
