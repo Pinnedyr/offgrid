@@ -3,7 +3,7 @@
 <head>
 <script>
 /* ===== OFFGRID version config (edit these two for each release) ===== */
-window.OFFGRID = { release: 'BETA', version: 'V1.16' };
+window.OFFGRID = { release: 'BETA', version: 'V1.17' };
 (function () {
   var o = window.OFFGRID;
   try { console.log('%cOFFGRID%c ' + o.release + ' ' + o.version, 'background:#c8ff5f;color:#11170d;font-weight:800;padding:2px 6px;border-radius:4px', 'color:#7ef0c0'); } catch (e) {}
@@ -2815,6 +2815,20 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     return box;
   }
   function ytLoadDone() { if (viewer.classList.contains('yt')) progress(false); }
+  var ytMem = {}; // lists already fetched, kept for 10 minutes
+  function ytFetch(path) {
+    var hit = ytMem[path];
+    if (hit && Date.now() - hit.t < 600000) return hit.p;
+    var p = wfetch(path).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error((j && j.error) || ('Error ' + r.status));
+        return j;
+      });
+    });
+    ytMem[path] = { t: Date.now(), p: p };
+    p.then(function (j) { if (!j.videos || !j.videos.length) delete ytMem[path]; }, function () { delete ytMem[path]; });
+    return p;
+  }
   function ytLoad(kind, arg) {
     var key = kind + ':' + arg;
     if (key === ytKey && ytgrid.childNodes.length) return;
@@ -2827,12 +2841,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     if (kind === 'home') path = '/_og/yt/trending?cat=' + encodeURIComponent(arg);
     else if (kind === 'search') path = '/_og/yt/search?q=' + encodeURIComponent(arg);
     else path = '/_og/yt/channel?' + (/^channel\//.test(arg) ? 'id=' + encodeURIComponent(arg.slice(8)) : 'h=' + encodeURIComponent(arg));
-    wfetch(path).then(function (r) {
-      return r.json().then(function (j) {
-        if (!r.ok) throw new Error((j && j.error) || ('Error ' + r.status));
-        return j;
-      });
-    }).then(function (j) {
+    ytFetch(path).then(function (j) {
       if (tok === ytTok) { ytRender(j, kind, arg); ytLoadDone(); }
     }).catch(function (err) {
       if (tok !== ytTok) return;
@@ -2986,9 +2995,9 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
   var VP = { id: '', y: null, info: null, tok: 0, gen: 0, mode: '', label: '', q: 0, tracks: [], ctls: [], ms: null, url: '', timer: 0, bytes: 0, lastRefresh: 0, scrub: false, scrubT: 0, idleT: 0 };
   var vpEl = $('vp'), vpVid = $('vid'), vpSeek = $('vpseek');
   /* The own player needs a video source that keeps working; YouTube refuses the worker's addresses and most public Invidious
-     instances refuse browsers, so it is OFF by default and the standard player opens at once.
-     To try it again, change VP_OWN below to true. */
-  var VP_OWN = false; // false = every YouTube video uses the standard iframe player served by the worker (/_og/player). Set to true to debug the own player.
+     instances refuse browsers, so when it fails, the standard player takes over and says why.
+     To always use the standard player, change VP_OWN below to false. */
+  var VP_OWN = true; // true = OFFGRID's own player (video comes through the worker). false = standard iframe player (/_og/player).
   var VP_AHEAD = 45;   // seconds kept loaded in front of the playhead
   var VP_BEHIND = 30;  // seconds kept behind it (older data is dropped to save memory)
   try { var vpQ0 = localStorage.getItem('offgrid.vq'); VP.q = vpQ0 === 'mux' ? 'mux' : (+vpQ0 || 0); } catch (e) {}
@@ -3205,7 +3214,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     if (!y) return;
     vpEl.classList.add('fb');
     yt.src = WORKER + '/_og/player?v=' + encodeURIComponent(y.id) + (y.start ? '&start=' + y.start : '') + (y.list ? '&list=' + encodeURIComponent(y.list) : '');
-    if (why !== null) toast('Switching to the standard player');
+    if (why !== null) toast('Standard player used: ' + String(why).slice(0, 160));
   }
   /* the current source keeps refusing (HTTP 403 / 410): get the stream list from the OTHER source (worker <-> this browser
      asking Invidious directly) and carry on from the same second, instead of dropping to the standard player */
