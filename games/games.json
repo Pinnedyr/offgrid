@@ -5,5 +5,13 @@
     "description": "Every game released on aria",
     "tags": ["Casual"],
     "newTab": true
+  },
+
+  {
+    "title": "Cork7",
+    "url": "https://cork7.com",
+    "description": "A freestyle skiing game",
+    "tags": ["Featured"],
+    "newTab": true
   }
 ]
