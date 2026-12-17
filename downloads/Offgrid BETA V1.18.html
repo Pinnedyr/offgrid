@@ -3,7 +3,7 @@
 <head>
 <script>
 /* ===== OFFGRID version config (edit these two for each release) ===== */
-window.OFFGRID = { release: 'BETA', version: 'V1.17' };
+window.OFFGRID = { release: 'BETA', version: 'V1.18' };
 (function () {
   var o = window.OFFGRID;
   try { console.log('%cOFFGRID%c ' + o.release + ' ' + o.version, 'background:#c8ff5f;color:#11170d;font-weight:800;padding:2px 6px;border-radius:4px', 'color:#7ef0c0'); } catch (e) {}
@@ -1529,6 +1529,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
             <span class="vp-grow"></span>
             <span class="vp-stat" id="vpstat"></span>
             <select class="vp-sel" id="vprate" title="Speed ( &lt; and &gt; )" aria-label="Playback speed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="1.75">1.75x</option><option value="2">2x</option></select>
+            <select class="vp-sel" id="vplang" title="Audio language" aria-label="Audio language" style="display:none;max-width:150px"></select>
             <select class="vp-sel" id="vpqual" title="Quality" aria-label="Quality"></select>
             <button class="vp-b" id="vppip" type="button" title="Picture in picture" aria-label="Picture in picture"><svg class="ic" aria-hidden="true"><use href="#i-pip"/></svg></button>
             <button class="vp-b" id="vpfull" type="button" title="Fullscreen (f)" aria-label="Fullscreen"><svg class="ic" aria-hidden="true"><use href="#i-full"/></svg></button>
@@ -3254,27 +3255,70 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     vpFallback(e && e.message ? e.message : 'playback error');
   }
 
+  /* ----- audio languages (dubbed versions) -----
+     YouTube describes each audio stream in the "xtags" part of its address, e.g. acont=dubbed-auto:lang=de-DE.
+     Dubs share the same itag, so a stream is only identified by itag + this key. */
+  function vpAud(f) {
+    var x = '', o = {};
+    try {
+      var u = new URL(f.src, location.href);
+      if (u.searchParams.get('u')) u = new URL(u.searchParams.get('u'), location.href); // proxied through the worker
+      x = u.searchParams.get('xtags') || '';
+    } catch (e) {}
+    x.split(':').forEach(function (p) { var i = p.indexOf('='); if (i > 0) o[p.slice(0, i)] = p.slice(i + 1); });
+    return { lang: o.lang || '', type: o.acont || '', drc: !!o.drc, key: o.lang ? o.lang + '|' + (o.acont || '') : '' };
+  }
+  function vpAudName(a) {
+    var n = a.lang;
+    try { n = new Intl.DisplayNames(['en'], { type: 'language' }).of(a.lang) || a.lang; } catch (e) {}
+    var t = { original: 'original', dubbed: 'dubbed', 'dubbed-auto': 'auto-dubbed', descriptive: 'described' }[a.type];
+    return n + (t ? ' (' + t + ')' : '');
+  }
+  /* one entry per language version, English first */
+  function vpAudList(list) {
+    var by = {};
+    list.forEach(function (f) {
+      var a = vpAud(f), score = (a.drc ? 0 : 1e11) + (/mp4a/.test(f.mime) ? 1e10 : 0) + (f.bitrate || 0), o = by[a.key];
+      if (!o || score > o.score) by[a.key] = { f: f, a: a, key: a.key, score: score };
+    });
+    function en(t) { return /^en(-|$)/i.test(t.a.lang) && t.a.type !== 'descriptive' ? 0 : 1; }
+    function kind(t) { return { original: 0, dubbed: 1, 'dubbed-auto': 2, descriptive: 4 }[t.a.type] || 3; }
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) {
+      return en(x) - en(y) || (en(x) ? vpAudName(x.a).localeCompare(vpAudName(y.a)) : kind(x) - kind(y));
+    });
+  }
+  /* the version picked in the menu; otherwise English; otherwise the original */
+  function vpAudChoose(list) {
+    var i;
+    for (i = 0; i < list.length; i++) if (list[i].key === VP.al) return list[i];
+    if (list[0] && /^en(-|$)/i.test(list[0].a.lang) && list[0].a.type !== 'descriptive') return list[0];
+    for (i = 0; i < list.length; i++) if (list[i].a.type === 'original') return list[i];
+    return list[0] || null;
+  }
+
   /* ----- choosing formats ----- */
   function vpPick() {
     var f = VP.info.formats, can = !!(window.MediaSource && MediaSource.isTypeSupported);
     function ok(x) { try { return MediaSource.isTypeSupported(x.mime); } catch (e) { return false; } }
     var mux = f.filter(function (x) { return x.kind === 'muxed'; }).sort(function (a, b) { return b.h - a.h; });
-    var byH = {}, aud = null;
+    var byH = {}, auds = [];
     if (can) {
       f.forEach(function (x) {
         if (x.kind === 'video' && /^video\/mp4/.test(x.mime) && x.init && x.index && ok(x)) {
           var sc = (/avc1/.test(x.mime) ? 1e10 : 0) + (x.bitrate || 0), o = byH[x.h];
           if (!o || sc > o.sc) byH[x.h] = { f: x, sc: sc };
         } else if (x.kind === 'audio' && /^audio\/mp4/.test(x.mime) && x.init && x.index && ok(x)) {
-          var as = (/mp4a/.test(x.mime) ? 1e10 : 0) + (x.bitrate || 0);
-          if (!aud || as > aud.sc) aud = { f: x, sc: as };
+          auds.push(x);
         }
       });
     }
     var heights = Object.keys(byH).map(Number).sort(function (a, b) { return b - a; });
-    var res = { heights: heights, m: mux[0] || null, v: null, a: aud ? aud.f : null, mode: '', h: 0 };
-    if (heights.length && aud && VP.q !== 'mux') {
-      var want = VP.q || 720, h = 0, i;
+    var langs = vpAudList(auds), aud = vpAudChoose(langs);
+    /* the single 360p file only has the original sound, so any other language needs the separate audio stream */
+    var muxOk = !aud || !aud.key || aud.a.type === 'original' || (!!mux[0] && vpAud(mux[0]).key === aud.key);
+    var res = { heights: heights, m: mux[0] || null, v: null, a: aud ? aud.f : null, mode: '', h: 0, langs: langs, lang: aud ? aud.key : '', muxOk: muxOk };
+    if (heights.length && aud && (VP.q !== 'mux' || !muxOk)) {
+      var want = VP.q === 'mux' ? 360 : (VP.q || 720), h = 0, i;
       for (i = 0; i < heights.length; i++) if (heights[i] <= want) { h = heights[i]; break; }
       if (!h) h = heights[heights.length - 1];
       res.v = byH[h].f; res.h = h; res.mode = 'mse';
@@ -3285,10 +3329,24 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     var s = $('vpqual');
     s.textContent = '';
     p.heights.forEach(function (h) { s.appendChild(new Option(h + 'p', String(h))); });
-    if (p.m) s.appendChild(new Option((p.heights.length ? 'Compat ' : '') + (p.m.h || 360) + 'p', 'mux'));
+    if (p.m && (p.muxOk || !p.heights.length)) s.appendChild(new Option((p.heights.length ? 'Compat ' : '') + (p.m.h || 360) + 'p', 'mux'));
     s.value = p.mode === 'mse' ? String(p.h) : 'mux';
     s.style.display = s.options.length > 1 ? '' : 'none';
+    var l = $('vplang'), cur = p.lang;
+    l.textContent = '';
+    p.langs.forEach(function (t) { if (t.key) l.appendChild(new Option(vpAudName(t.a), t.key)); });
+    if (p.mode !== 'mse') p.langs.forEach(function (t) { if (t.a.type === 'original') cur = t.key; });
+    l.value = cur;
+    l.style.display = p.mode === 'mse' && l.options.length > 1 ? '' : 'none';
   }
+  $('vplang').addEventListener('change', function () {
+    VP.al = $('vplang').value;
+    $('vplang').blur();
+    if (!VP.info) return;
+    var at = vpVid.currentTime || 0, was = !vpVid.paused;
+    vpStop();
+    vpStart(at, was);
+  });
   $('vpqual').addEventListener('change', function () {
     var v = $('vpqual').value;
     VP.q = v === 'mux' ? 'mux' : +v;
@@ -3310,7 +3368,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
         toast('Resuming at ' + vpFmt(pr.t));
       }
     }
-    VP.y = y; VP.id = y.id; VP.bytes = 0; VP.sw = 0; VP.switching = false;
+    VP.y = y; VP.id = y.id; VP.bytes = 0; VP.sw = 0; VP.switching = false; VP.al = '';
     if (!VP_OWN) { vpFallback(null); return; }
     vpEl.classList.remove('fb');
     vpEl.classList.add('loading');
@@ -3524,8 +3582,8 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     return again.then(function (j) {
       if (!j || !j.formats) throw new Error('could not refresh the video link');
       var by = {};
-      j.formats.forEach(function (f) { by[f.itag] = f; });
-      VP.info.formats.forEach(function (f) { if (by[f.itag]) f.src = by[f.itag].src; }); // tracks hold these same objects
+      j.formats.forEach(function (f) { by[f.itag + '/' + vpAud(f).key] = f; });
+      VP.info.formats.forEach(function (f) { var n = by[f.itag + '/' + vpAud(f).key]; if (n) f.src = n.src; }); // tracks hold these same objects
     });
   }
   /* keeps every track VP_AHEAD seconds ahead of the playhead: this is the part that "loads while you watch" */
