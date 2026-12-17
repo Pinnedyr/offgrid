@@ -3,7 +3,7 @@
 <head>
 <script>
 /* ===== OFFGRID version config (edit these two for each release) ===== */
-window.OFFGRID = { release: 'BETA', version: 'V1.18' };
+window.OFFGRID = { release: 'BETA', version: 'V1.19' };
 (function () {
   var o = window.OFFGRID;
   try { console.log('%cOFFGRID%c ' + o.release + ' ' + o.version, 'background:#c8ff5f;color:#11170d;font-weight:800;padding:2px 6px;border-radius:4px', 'color:#7ef0c0'); } catch (e) {}
@@ -685,6 +685,14 @@ html.dragging,html.dragging *{cursor:grabbing!important;user-select:none!importa
 .vp-grow{flex:1}
 .vp-stat{font:10px 'DM Mono',monospace;color:var(--t2);white-space:nowrap;margin-right:6px;overflow:hidden;text-overflow:ellipsis}
 .vp-sel{height:30px;flex:0 0 auto;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.5);color:#fff;border-radius:8px;padding:0 6px;font:600 12px Manrope,system-ui,sans-serif;cursor:pointer;outline:none}
+.vp-load{display:none;box-sizing:border-box;position:absolute;left:50%;top:calc(50% + 38px);transform:translateX(-50%);width:min(300px,84%);padding:14px 16px 12px;text-align:center;color:#f4f8f3;font:600 12.5px/1.4 Manrope,system-ui,sans-serif;letter-spacing:.01em;background:rgba(10,12,14,.72);border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none}
+.vp.loading .vp-load{display:block;animation:vpLoadIn .25s ease-out}
+.vp-loadbar{height:5px;margin-bottom:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.vp-loadbar i{position:relative;display:block;height:100%;width:0;border-radius:99px;background:var(--lime);box-shadow:0 0 10px var(--lime);overflow:hidden;transition:width .5s cubic-bezier(.22,1,.36,1)}
+.vp-loadbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:vpShine 1.3s linear infinite}
+@keyframes vpShine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes vpLoadIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.vp-loadbar i::after,.vp.loading .vp-load{animation:none}.vp-loadbar i::after{display:none}}
 .vp-sel option{background:var(--sf2);color:#f0f5ef}
 .vp.nopip #vppip{display:none}
 .vp:fullscreen{width:100%;max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:0}
@@ -1512,6 +1520,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
         allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
       <div class="vp-ui">
         <div class="vp-spin" id="vpspin"></div>
+        <div class="vp-load" role="status"><div class="vp-loadbar"><i id="vploadfill"></i></div><span id="vploadtext">Loading…</span></div>
         <div class="vp-flash" id="vpflash"></div>
         <div class="vp-bar" id="vpbar">
           <div class="vp-seek" id="vpseek" role="slider" aria-label="Seek" aria-valuemin="0">
@@ -3018,6 +3027,10 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     for (i = 0; i < b.length; i++) if (b.start(i) - 0.25 <= c && c <= b.end(i) + 0.05) return Math.max(0, b.end(i) - c);
     return 0;
   }
+  function vpLoad(pct, text) {
+    $('vploadfill').style.width = pct + '%';
+    $('vploadtext').textContent = text;
+  }
   function vpWait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function vpFlash(t) {
     var f = $('vpflash');
@@ -3151,7 +3164,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
   ['timeupdate', 'durationchange', 'progress', 'seeked'].forEach(function (n) { vpVid.addEventListener(n, vpUi); });
   vpVid.addEventListener('timeupdate', function () { if (VP.id && VP.mode && !vpVid.seeking) progSave(VP.id, vpVid.currentTime, vpDur(), false); });
   ['pause', 'ended'].forEach(function (n) { vpVid.addEventListener(n, function () { if (VP.id && VP.mode) progSave(VP.id, vpVid.ended ? 1e9 : vpVid.currentTime, vpDur(), true); }); });
-  ['waiting', 'seeking'].forEach(function (n) { vpVid.addEventListener(n, function () { if (VP.mode) vpEl.classList.add('loading'); }); });
+  ['waiting', 'seeking'].forEach(function (n) { vpVid.addEventListener(n, function () { if (VP.mode) { if (!vpEl.classList.contains('loading')) vpLoad(80, 'Buffering, please wait'); vpEl.classList.add('loading'); } }); });
   ['playing', 'canplay', 'seeked'].forEach(function (n) { vpVid.addEventListener(n, function () { vpEl.classList.remove('loading'); }); });
   vpVid.addEventListener('volumechange', function () {
     var m = vpVid.muted || vpVid.volume === 0;
@@ -3373,6 +3386,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     vpEl.classList.remove('fb');
     vpEl.classList.add('loading');
     vpPlayIcon(); vpUi();
+    vpLoad(10, 'Step 1 of 4: finding the video');
     var my = ++VP.tok, tab = T;
     wfetch('/_og/yt/info?v=' + encodeURIComponent(y.id)).then(function (r) {
       return r.json().then(function (j) {
@@ -3381,6 +3395,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
       });
     }).catch(function (err) {
       // YouTube often refuses the worker's (datacenter) address: ask Invidious straight from this browser instead
+      if (my === VP.tok) vpLoad(25, 'Step 1 of 4: trying another server');
       return piInfo(y.id).catch(function (e2) {
         throw new Error(((err && err.message) || 'worker failed') + ' · browser Invidious: ' + ((e2 && e2.message) || e2));
       });
@@ -3448,6 +3463,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     var p = vpPick(), my = VP.tok;
     vpBuildQuality(p);
     vpEl.classList.add('loading');
+    vpLoad(45, 'Step 2 of 4: setting up the player');
     var rate = +$('vprate').value || 1;
     vpVid.defaultPlaybackRate = rate; vpVid.playbackRate = rate;
     if (p.mode === 'mse') vpMse(p, at, play, my);
@@ -3458,6 +3474,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
   /* plain progressive file (360p with sound): the browser itself asks for byte ranges through the worker */
   function vpProg(m, at, play, my) {
     VP.mode = 'prog'; VP.label = (m.h || 360) + 'p';
+    vpLoad(80, 'Step 4 of 4: loading picture and sound');
     vpVid.src = m.abs ? m.src : WORKER + m.src;
     vpVid.addEventListener('loadedmetadata', function once() {
       vpVid.removeEventListener('loadedmetadata', once);
@@ -3556,6 +3573,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
     ms.addEventListener('sourceopen', function once() {
       ms.removeEventListener('sourceopen', once);
       if (my !== VP.tok) return;
+      vpLoad(60, 'Step 3 of 4: reading the video');
       var tv, ta;
       try {
         if (VP.info.duration) ms.duration = VP.info.duration;
@@ -3565,6 +3583,7 @@ html[data-theme="paper"]{--g1:#b44a18;--g1-rgb:180,74,24;--g2:#ec8a4a;--g2-rgb:2
       VP.tracks = [tv, ta];
       tv.init().then(function () { return ta.init(); }).then(function () {
         if (my !== VP.tok) return;
+        vpLoad(80, 'Step 4 of 4: loading picture and sound');
         if (!VP.info.duration) { var s = tv.segs[tv.segs.length - 1]; try { ms.duration = s.time + s.dur; } catch (e) {} }
         if (at > 0) { try { vpVid.currentTime = at; } catch (e) {} }
         VP.timer = setInterval(vpPump, 400);
