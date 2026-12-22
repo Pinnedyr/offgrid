@@ -561,6 +561,17 @@ html,body{overflow:hidden}
   #landing[data-pos=center]:not(.h-short){flex:1 0 auto;overflow:visible}
   #landing[data-pos=center]:not(.h-short) .lwrap{grid-template-columns:minmax(0,820px);justify-content:center;row-gap:32px;align-items:start;padding-top:clamp(28px,8vh,90px)}
 }
+.topbar .tab{border-radius:999px;margin-block:3px}
+.topbar .tab.on{background:var(--sf2);box-shadow:inset 0 0 0 1px var(--line)}
+.topbar .tab.on:after,.topbar .tab.on:before{display:none}
+.topbar .address,.topbar .addrbox{border-radius:999px}
+.topbar .toolbtn,.topbar .iconbtn{border-color:transparent;background:transparent;border-radius:999px;box-shadow:none}
+.topbar .toolbtn:hover:not(:disabled),.topbar .iconbtn:hover:not(:disabled){background:var(--sf3)}
+.topbar .bmi,.topbar .bmstealth,.topbar .bmmore{border-radius:999px;border-color:transparent}
+.topbar .tabbar{align-items:center;padding-bottom:8px}
+.topbar .tabbar .tab,.topbar .tabbar .newtab{margin-block:0}
+.tabstrip>.brand{align-self:flex-start;margin-top:1px}
+.bmstealth{border-color:transparent}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></symbol>
@@ -607,7 +618,7 @@ html,body{overflow:hidden}
       <button class="toolbtn menubtn" type="button" tabindex="-1" aria-label="Menu"><span class="tic"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></span></button>
     </div>
   </nav>
-  <div class="bmbar" role="toolbar"><div class="bmitems"><div class="bmi" role="link"><span class="bmav">W</span><span class="bmt">Wikipedia</span></div><div class="bmi" role="link"><span class="bmav">M</span><span class="bmt">Maps</span></div><div class="bmi" role="link"><span class="bmav">G</span><span class="bmt">GitHub</span></div><div class="bmi" role="link"><span class="bmav">N</span><span class="bmt">News</span></div><div class="bmi" role="link"><span class="bmav">R</span><span class="bmt">Reddit</span></div></div><button class="bmstealth" type="button" tabindex="-1" aria-label="Stealth Modules"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span>Stealth</span></button></div>
+  <div class="bmbar" role="toolbar"><div class="bmitems"><div class="bmi" role="link"><span class="bmav">W</span><span class="bmt">What The Facqkuit</span></div></div><button class="bmstealth" type="button" tabindex="-1" aria-label="Stealth Modules"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span>Stealth</span></button></div>
   <div class="progress"><i></i></div>
 </header>
 <main class="hero" id="landing" data-pos="left">
@@ -736,6 +747,7 @@ html,body{overflow:hidden}
         var rel = cleanName(j && j.release), ver = cleanName(j && j.version);
         if (!ver) throw new Error('no version');
         $('ver').textContent = [rel, ver].filter(Boolean).join(' ');
+        syncBadge();
         return [DL_NAME, rel, ver].filter(Boolean).join(' ') + '.html';
       })
       .catch(function(){ return dlFallback; })
@@ -851,12 +863,18 @@ html,body{overflow:hidden}
     tpScale.style.transform = 'scale(' + k + ')';
     tpFrame.style.height = Math.round(tpDesign[1]*k) + 'px';
   }
+  function syncBadge(){
+    var f = document.getElementById('tpIframe'), t = null;
+    try { t = f && f.contentDocument && f.contentDocument.getElementById('vertag'); } catch (err) {}
+    if (t) t.textContent = $('ver').textContent;
+  }
   function frameLoaded(){
     var d = frameDoc(); if (!d) return;
     var g = d.getElementById('lgreet'), c = d.getElementById('lclock'), t = new Date(), hr = t.getHours();
     if (g) g.textContent = hr < 5 ? 'Still up?' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
     if (c) { var tm = '', dy = ''; try { tm = t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); dy = t.toLocaleDateString(undefined, {weekday:'long',day:'numeric',month:'long'}); } catch (err) {} c.textContent = dy && tm ? dy + ' · ' + tm : (dy || tm); }
     syncFrame();
+    syncBadge();
     demoType(d);
   }
   tpFrameEl.addEventListener('load', frameLoaded);
